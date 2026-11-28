@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import api, { hataMesaji, type ApiCevap } from '../../api/istemci'
+import RezervasyonFormu from '../rezervasyon/RezervasyonFormu'
 
 type OdaTipi = { id: number; ad: string }
 
@@ -13,8 +15,12 @@ type BosOda = {
   temel_fiyat: string
 }
 
-// Tarih kutusu YYYY-AA-GG biçiminde değer ister
-const bugun = () => new Date().toISOString().slice(0, 10)
+type Arama = { giris: string; cikis: string; odaTipiId: string }
+
+type Bildirim = { basarili: boolean; mesaj: string }
+
+// Tarih kutusu YYYY-AA-GG biçiminde değer ister. en-CA bu biçimi yerel saate göre verir.
+const bugun = () => new Date().toLocaleDateString('en-CA')
 
 function AramaSayfasi() {
   const [odaTipleri, setOdaTipleri] = useState<OdaTipi[]>([])
@@ -22,8 +28,12 @@ function AramaSayfasi() {
   const [cikis, setCikis] = useState('')
   const [odaTipiId, setOdaTipiId] = useState('')
 
+  // Listedeki odalar bu tarihlere göre bulundu. Kutular sonradan değişse de rezervasyon bu tarihlerle yapılır.
+  const [aranan, setAranan] = useState<Arama | null>(null)
   // null: henüz arama yapılmadı, []: arama yapıldı ama boş oda yok
   const [odalar, setOdalar] = useState<BosOda[] | null>(null)
+  const [secilenOda, setSecilenOda] = useState<BosOda | null>(null)
+  const [bildirim, setBildirim] = useState<Bildirim | null>(null)
   const [hata, setHata] = useState<string | null>(null)
   const [yukleniyor, setYukleniyor] = useState(false)
 
@@ -34,27 +44,40 @@ function AramaSayfasi() {
       .catch((err) => setHata(hataMesaji(err)))
   }, [])
 
-  const ara = async (e: FormEvent) => {
-    e.preventDefault()
-    setHata(null)
-
-    if (cikis <= giris) {
-      setHata('Çıkış tarihi girişten sonra olmalı')
-      return
-    }
-
+  const odalariGetir = async (arama: Arama) => {
     setYukleniyor(true)
     try {
       const cevap = await api.get<ApiCevap<BosOda[]>>('/oda/bos', {
-        params: { giris, cikis, odaTipiId: odaTipiId || undefined },
+        params: { giris: arama.giris, cikis: arama.cikis, odaTipiId: arama.odaTipiId || undefined },
       })
       setOdalar(cevap.data.data ?? [])
+      setAranan(arama)
     } catch (err) {
       setHata(hataMesaji(err))
       setOdalar(null)
     } finally {
       setYukleniyor(false)
     }
+  }
+
+  const ara = (e: FormEvent) => {
+    e.preventDefault()
+    setHata(null)
+    setBildirim(null)
+    setSecilenOda(null)
+
+    if (cikis <= giris) {
+      setHata('Çıkış tarihi girişten sonra olmalı')
+      return
+    }
+    odalariGetir({ giris, cikis, odaTipiId })
+  }
+
+  // Rezervasyon olsa da oda dolu çıksa da liste yenilenir, alınmış oda listeden düşer
+  const rezervasyonSonucu = (basarili: boolean, mesaj: string) => {
+    setSecilenOda(null)
+    setBildirim({ basarili, mesaj })
+    if (aranan) odalariGetir(aranan)
   }
 
   return (
@@ -89,6 +112,23 @@ function AramaSayfasi() {
 
       {hata && <p className="hata">{hata}</p>}
 
+      {bildirim && (
+        <p className={bildirim.basarili ? 'basarili' : 'hata'}>
+          {bildirim.mesaj} {bildirim.basarili && <Link to="/rezervasyonlarim">Rezervasyonlarım</Link>}
+        </p>
+      )}
+
+      {secilenOda && aranan && (
+        <RezervasyonFormu
+          key={secilenOda.oda_id}
+          oda={secilenOda}
+          giris={aranan.giris}
+          cikis={aranan.cikis}
+          sonuc={rezervasyonSonucu}
+          vazgec={() => setSecilenOda(null)}
+        />
+      )}
+
       {odalar && odalar.length === 0 && <p className="soluk">Bu tarihlerde boş oda yok.</p>}
 
       {odalar && odalar.length > 0 && (
@@ -113,8 +153,13 @@ function AramaSayfasi() {
                   <td>{oda.kapasite} kişi</td>
                   <td>{Number(oda.temel_fiyat).toLocaleString('tr-TR')} ₺</td>
                   <td>
-                    {/* Rezervasyon yapma bir sonraki görevde bu düğmeye bağlanacak */}
-                    <button type="button" disabled>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBildirim(null)
+                        setSecilenOda(oda)
+                      }}
+                    >
                       Rezervasyon yap
                     </button>
                   </td>

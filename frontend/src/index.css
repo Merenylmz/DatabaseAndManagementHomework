@@ -135,6 +135,44 @@ select {
   color: var(--soluk);
 }
 
+.rezervasyon-kutu {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--yuzey);
+  border: 1px solid var(--vurgu);
+  border-radius: 8px;
+}
+
+.rezervasyon-kutu h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.rezervasyon-kutu p {
+  margin: 0;
+}
+
+.rezervasyon-kutu label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--soluk);
+}
+
+.dugmeler {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ana-dugme {
+  background: var(--vurgu);
+  border-color: var(--vurgu);
+  color: #fff;
+}
+
 /* Dar ekranda tablo taşarsa yana kaydırılır */
 .tablo-kutu {
   overflow-x: auto;
