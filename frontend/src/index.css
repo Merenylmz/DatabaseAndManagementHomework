@@ -173,6 +173,39 @@ select {
   color: #fff;
 }
 
+.bolum-baslik {
+  margin: 2rem 0 1rem;
+  font-size: 1.25rem;
+}
+
+.etiket {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.etiket-beklemede {
+  background: #fdf3d4;
+  color: #7a5a00;
+}
+
+.etiket-onayli {
+  background: #e2f1e5;
+  color: var(--basarili);
+}
+
+.etiket-iptal {
+  background: #eceff1;
+  color: var(--soluk);
+}
+
+.etiket-tamamlandi {
+  background: #e1ecf7;
+  color: #1f5a8f;
+}
+
 /* Dar ekranda tablo taşarsa yana kaydırılır */
 .tablo-kutu {
   overflow-x: auto;
