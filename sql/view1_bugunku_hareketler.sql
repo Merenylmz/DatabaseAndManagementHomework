@@ -14,4 +14,5 @@ SELECT
 FROM rezervasyon r
 JOIN misafir m ON r.misafir_id = m.id
 JOIN oda o ON r.oda_id = o.id
-WHERE r.giris_tarihi = CURRENT_DATE OR r.cikis_tarihi = CURRENT_DATE;
+WHERE (r.giris_tarihi = CURRENT_DATE OR r.cikis_tarihi = CURRENT_DATE)
+  AND r.durum <> 'iptal';
