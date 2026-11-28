@@ -39,6 +39,8 @@ const rezervasyonOlustur = async (veri: RezervasyonEkle, kullaniciId: number, ro
         giris_tarihi: new Date(veri.giris_tarihi),
         cikis_tarihi: new Date(veri.cikis_tarihi),
         kisi_sayisi: veri.kisi_sayisi,
+        // Ayrı bir onay adımı yok, check-in sadece onaylı rezervasyonu kabul ediyor
+        durum: "onayli",
       },
     });
   } catch (error: any) {

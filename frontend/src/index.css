@@ -104,3 +104,133 @@ button:hover {
 .hata {
   color: var(--hata);
 }
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+input,
+select {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--cizgi);
+  border-radius: 6px;
+  background: var(--yuzey);
+  color: var(--yazi);
+}
+
+.arama-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.arama-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--soluk);
+}
+
+.rezervasyon-kutu {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--yuzey);
+  border: 1px solid var(--vurgu);
+  border-radius: 8px;
+}
+
+.rezervasyon-kutu h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.rezervasyon-kutu p {
+  margin: 0;
+}
+
+.rezervasyon-kutu label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--soluk);
+}
+
+.dugmeler {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ana-dugme {
+  background: var(--vurgu);
+  border-color: var(--vurgu);
+  color: #fff;
+}
+
+.bolum-baslik {
+  margin: 2rem 0 1rem;
+  font-size: 1.25rem;
+}
+
+.etiket {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.etiket-beklemede {
+  background: #fdf3d4;
+  color: #7a5a00;
+}
+
+.etiket-onayli {
+  background: #e2f1e5;
+  color: var(--basarili);
+}
+
+.etiket-iptal {
+  background: #eceff1;
+  color: var(--soluk);
+}
+
+.etiket-tamamlandi {
+  background: #e1ecf7;
+  color: #1f5a8f;
+}
+
+/* Dar ekranda tablo taşarsa yana kaydırılır */
+.tablo-kutu {
+  overflow-x: auto;
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+}
+
+.tablo {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tablo th,
+.tablo td {
+  text-align: left;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--cizgi);
+}
+
+.tablo th {
+  font-size: 0.85rem;
+  color: var(--soluk);
+}
+
+.tablo tr:last-child td {
+  border-bottom: 0;
+}

@@ -8,6 +8,8 @@ import YakindaSayfasi from './pages/YakindaSayfasi'
 import GirisSayfasi from './pages/giris/GirisSayfasi'
 import KayitSayfasi from './pages/kayit/KayitSayfasi'
 import ResepsiyonSayfasi from './pages/resepsiyon/ResepsiyonSayfasi'
+import AramaSayfasi from './pages/arama/AramaSayfasi'
+import RezervasyonlarimSayfasi from './pages/rezervasyon/RezervasyonlarimSayfasi'
 
 function App() {
   return (
@@ -20,8 +22,8 @@ function App() {
             <Route path="/kayit" element={<KayitSayfasi/>} />
 
             <Route element={<KorumaliSayfa roller={['misafir']} />}>
-              <Route path="/arama" element={<YakindaSayfasi baslik="Oda ara" />} />
-              <Route path="/rezervasyonlarim" element={<YakindaSayfasi baslik="Rezervasyonlarım" />} />
+              <Route path="/arama" element={<AramaSayfasi />} />
+              <Route path="/rezervasyonlarim" element={<RezervasyonlarimSayfasi />} />
             </Route>
 
             <Route element={<KorumaliSayfa roller={['resepsiyon', 'yonetici']} />}>
