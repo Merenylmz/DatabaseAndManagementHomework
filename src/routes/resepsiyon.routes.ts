@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { tokenControl, roleControl } from '../middlewares/auth.middleware';
-import { bugunkuHareketleriGetir, checkInYap, checkOutYap, ekHizmetEkle_resepsiyon, temizlikEkle } from '../controllers/resepsiyon.controller';
+import { bugunkuHareketleriGetir, checkInYap, checkOutYap, ekHizmetEkle_resepsiyon, islemGecmisiGetir, temizlikEkle } from '../controllers/resepsiyon.controller';
 import { checkInSchema, checkOutSchema, konaklamaHizmetEkleSchema, temizlikEkleSchema } from '../dtos/resepsiyon.dto';
 import { validate } from '../middlewares/validate';
 
@@ -13,4 +13,5 @@ router.post('/temizlik', tokenControl, roleControl(['resepsiyon', 'yonetici']),v
 
 router.post('/check-out', tokenControl, roleControl(['resepsiyon', 'yonetici']), validate(checkOutSchema),checkOutYap);
 
+router.get('/islem-gecmisi', tokenControl, roleControl(['yonetici']), islemGecmisiGetir);
 export default router;
