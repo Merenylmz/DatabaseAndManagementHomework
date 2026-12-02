@@ -196,6 +196,27 @@ select {
   color: var(--basarili);
 }
 
+/* Oda durumları */
+.etiket-bos {
+  background: #e2f1e5;
+  color: var(--basarili);
+}
+
+.etiket-dolu {
+  background: #fde8e6;
+  color: var(--hata);
+}
+
+.etiket-temizlikte {
+  background: #e1ecf7;
+  color: #1f5a8f;
+}
+
+.etiket-bakimda {
+  background: #fdf3d4;
+  color: #7a5a00;
+}
+
 .etiket-iptal {
   background: #eceff1;
   color: var(--soluk);

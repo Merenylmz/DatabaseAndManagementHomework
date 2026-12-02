@@ -10,6 +10,7 @@ import KayitSayfasi from './pages/kayit/KayitSayfasi'
 import ResepsiyonSayfasi from './pages/resepsiyon/ResepsiyonSayfasi'
 import AramaSayfasi from './pages/arama/AramaSayfasi'
 import RezervasyonlarimSayfasi from './pages/rezervasyon/RezervasyonlarimSayfasi'
+import OdaYonetimiSayfasi from './pages/oda-yonetimi/OdaYonetimiSayfasi'
 
 function App() {
   return (
@@ -32,7 +33,7 @@ function App() {
             </Route>
 
             <Route element={<KorumaliSayfa roller={['yonetici']} />}>
-              <Route path="/yonetim/odalar" element={<YakindaSayfasi baslik="Odalar" />} />
+              <Route path="/yonetim/odalar" element={<OdaYonetimiSayfasi />} />
               <Route path="/yonetim/sezon-fiyatlari" element={<YakindaSayfasi baslik="Sezon fiyatları" />} />
               <Route path="/yonetim/ek-hizmetler" element={<YakindaSayfasi baslik="Ek hizmetler" />} />
               <Route path="/yonetim/personel" element={<YakindaSayfasi baslik="Personel" />} />
