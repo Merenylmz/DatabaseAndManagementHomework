@@ -24,7 +24,7 @@ const ekHizmetGuncelle = async (req: Request, res: Response) => {
   try {
     const id = parseInt((req.params.id) as string);
     const updatedData = await ekHizmetService.ekHizmetGuncelle(id, req.body);
-    return res.status(200).json({guncellenenKayit: updatedData, status: false});
+    return res.status(200).json({guncellenenKayit: updatedData, status: true});
   } catch (error: any) {
     return res.status(500).json({ error: error.message, status: false });
   }

@@ -14,6 +14,7 @@ import OdaYonetimiSayfasi from './pages/oda-yonetimi/OdaYonetimiSayfasi'
 import SezonFiyatiSayfasi from './pages/sezon-fiyati/SezonFiyatiSayfasi'
 import OdaDurumuSayfasi from './pages/oda-durumu/OdaDurumuSayfasi'
 import AylikRaporSayfasi from './pages/rapor/AylikRaporSayfasi'
+import IslemGecmisiSayfasi from './pages/yonetim/IslemGecmisiSayfasi'
 
 function App() {
   return (
@@ -42,7 +43,7 @@ function App() {
               <Route path="/yonetim/personel" element={<YakindaSayfasi baslik="Personel" />} />
               <Route path="/yonetim/misafirler" element={<YakindaSayfasi baslik="Misafirler" />} />
               <Route path="/rapor" element={<AylikRaporSayfasi />} />
-              <Route path="/islem-gecmisi" element={<YakindaSayfasi baslik="İşlem geçmişi" />} />
+              <Route path="/islem-gecmisi" element={<IslemGecmisiSayfasi />} />
             </Route>
 
             <Route path="*" element={<BulunamadiSayfasi />} />
