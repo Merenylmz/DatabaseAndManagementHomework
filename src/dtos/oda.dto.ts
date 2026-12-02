@@ -1,10 +1,18 @@
 import { z } from "zod/v3";
 
 export const odaEkleSchema = z.object({
-  oda_numarasi: z.string().min(1).max(10),
-  kat: z.number().int(),
-  oda_tipi_id: z.number().int().positive(),
-  durum: z.enum(["bos", "dolu", "temizlikte", "bakimda"]).optional(),
+  oda_numarasi: z
+    .string({ required_error: "Oda numarası zorunludur" })
+    .min(1, "Oda numarası boş olamaz")
+    .max(10, "Oda numarası en fazla 10 karakter olabilir"),
+  kat: z.number({ required_error: "Kat zorunludur", invalid_type_error: "Kat bir sayı olmalı" }).int("Kat tam sayı olmalı"),
+  oda_tipi_id: z
+    .number({ required_error: "Oda tipi seçilmeli", invalid_type_error: "Oda tipi seçilmeli" })
+    .int()
+    .positive("Oda tipi seçilmeli"),
+  durum: z
+    .enum(["bos", "dolu", "temizlikte", "bakimda"], { errorMap: () => ({ message: "Geçersiz oda durumu" }) })
+    .optional(),
 });
 
 export const odaGuncelleSchema = odaEkleSchema.partial();

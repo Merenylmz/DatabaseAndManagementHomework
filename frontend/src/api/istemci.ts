@@ -34,11 +34,22 @@ api.interceptors.response.use(
   },
 )
 
+const SUNUCU_HATASI = 'Sunucuda beklenmeyen bir hata oluştu, lütfen tekrar deneyin'
+
+// Veritabanının ham hata metni (ör. "Invalid `prisma.oda.create()` invocation...") kullanıcıya gösterilmez.
+// Böyle metinler çok satırlı olur ve içinde dosya yolları geçer.
+const icHataMi = (mesaj: string) => mesaj.includes('\n') || mesaj.toLowerCase().includes('prisma')
+
 // Backend'in gönderdiği hata mesajını alır, yoksa genel bir mesaj döner
 export const hataMesaji = (hata: unknown): string => {
   if (axios.isAxiosError<ApiCevap<unknown>>(hata)) {
-    if (hata.response?.data?.message) return hata.response.data.message
-    if (!hata.response) return 'Sunucuya ulaşılamadı'
+    if (!hata.response) return 'Sunucuya ulaşılamadı, internet bağlantınızı ya da sunucunun açık olduğunu kontrol edin'
+    if (hata.response.status >= 500) return SUNUCU_HATASI
+
+    const cevap = hata.response.data
+    // Form doğrulama hatasında asıl bilgi errors listesindedir, "Validation error" yazısı yerine onları gösteriyoruz
+    if (cevap?.errors?.length) return cevap.errors.map((e) => e.message).join(', ')
+    if (cevap?.message) return icHataMi(cevap.message) ? SUNUCU_HATASI : cevap.message
   }
   return 'Beklenmeyen bir hata oluştu'
 }
