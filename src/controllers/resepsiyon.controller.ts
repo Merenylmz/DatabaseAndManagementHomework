@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import {checkInService, checkOutService, gunlukResepsiyonIslemleriniGetir, konaklamaHizmetEkle, temizlikKaydiEkle} from '../services/resepsiyon.service';
+import {checkInService, checkOutService, gunlukResepsiyonIslemleriniGetir, islemGecmisiniGetirService, konaklamaHizmetEkle, temizlikKaydiEkle} from '../services/resepsiyon.service';
 import { AuthRequest } from '../middlewares/auth.middleware';
 
 const bugunkuHareketleriGetir = async(req: Request, res: Response) => {
@@ -102,5 +102,16 @@ const checkOutYap = async(req: AuthRequest, res: Response) =>{
         res.status(400).json({ hata: error.message|| 'Check-out sırasında hata oluştu.' });
     }
 }
+const islemGecmisiGetir = async (req: Request, res: Response) => {
+    try {
+        const list = await islemGecmisiniGetirService();
+        res.status(200).json({ list, status: true });
+    } catch (error: any) {
+        res.status(500).json({
+            status: false,
+            message: error.message || 'İşlem geçmişi alınamadı.',
+        });
+    }
+};
 
-export {bugunkuHareketleriGetir, checkInYap, ekHizmetEkle_resepsiyon, temizlikEkle, checkOutYap};
+export {bugunkuHareketleriGetir, checkInYap, ekHizmetEkle_resepsiyon, temizlikEkle, checkOutYap, islemGecmisiGetir};

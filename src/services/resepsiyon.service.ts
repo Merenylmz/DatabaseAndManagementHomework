@@ -90,10 +90,15 @@ const temizlikKaydiEkle = async(odaId:number, kullaniciId: number, durum: string
     if (!room) {
         throw new Error('Oda Bulunamadı.');
     }
-
+    
     const user = await prisma.kullanici.findUnique({where: {id: kullaniciId}});
     if (!user) {
         throw new Error('Temizliği Yapan personel bulunamadı');
+    }
+
+    const personalId = user?.personel_id ?? bodyPersonalId;
+    if (!personalId) {
+        throw new Error('Temizliği yapan personel bilgisi bulunamadı.');
     }
 
     const registry = await prisma.temizlik_Kaydi.create({
@@ -179,4 +184,15 @@ const checkOutService = async(konaklamaId: Number, odemeTuru: OdemeTuru) =>{
     });
 }
 
-export {gunlukResepsiyonIslemleriniGetir, checkInService, konaklamaHizmetEkle, temizlikKaydiEkle, checkOutService};
+const islemGecmisiniGetirService = async () => {
+    const satirlar = await prisma.$queryRaw<Record<string, unknown>[]>`
+        SELECT * FROM islem_log ORDER BY id DESC LIMIT 100
+    `;
+
+    return satirlar.map((satir) =>
+        Object.fromEntries(
+            Object.entries(satir).map(([k, v]) => [k, typeof v === 'bigint' ? Number(v) : v])
+        )
+    );
+};
+export {gunlukResepsiyonIslemleriniGetir, checkInService, konaklamaHizmetEkle, temizlikKaydiEkle, checkOutService, islemGecmisiniGetirService};

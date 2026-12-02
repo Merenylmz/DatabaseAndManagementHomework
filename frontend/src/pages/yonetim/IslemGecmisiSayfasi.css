@@ -1,0 +1,116 @@
+.log-baslik {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.log-baslik h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.log-araclar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.log-arama,
+.log-filtre {
+  font: inherit;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--cizgi);
+  border-radius: 6px;
+  background: var(--yuzey);
+  color: var(--yazi);
+}
+
+.log-arama {
+  min-width: 15rem;
+}
+
+.log-arama:focus,
+.log-filtre:focus {
+  outline: none;
+  border-color: var(--vurgu);
+}
+
+.log-kart {
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+
+.log-tablo-sarici {
+  overflow-x: auto;
+}
+
+.log-tablo {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.log-tablo th,
+.log-tablo td {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--cizgi);
+  vertical-align: top;
+}
+
+.log-tablo th {
+  color: var(--soluk);
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.log-tarih {
+  white-space: nowrap;
+  color: var(--soluk);
+  font-size: 0.86rem;
+}
+
+.log-etiket {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--cizgi);
+  background: var(--arka);
+  text-transform: uppercase;
+}
+
+.log-etiket.ekle {
+  color: #166534;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.log-etiket.guncelle {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.log-etiket.sil {
+  color: #b91c1c;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.log-detay {
+  max-width: 24rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  color: var(--soluk);
+}
