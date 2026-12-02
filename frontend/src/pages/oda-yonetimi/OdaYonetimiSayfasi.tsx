@@ -8,11 +8,15 @@ import OdaBolumu from './OdaBolumu'
 function OdaYonetimiSayfasi() {
   const [odaTipleri, setOdaTipleri] = useState<OdaTipi[]>([])
   const [hata, setHata] = useState<string | null>(null)
+  // Liste en az bir kez başarıyla geldi mi? Gelmeden "Henüz oda tipi yok" yazmamak için.
+  const [yuklendi, setYuklendi] = useState(false)
 
   const odaTipleriniGetir = useCallback(async () => {
     try {
       const cevap = await api.get<ApiCevap<OdaTipi[]>>('/oda-tipi')
       setOdaTipleri(cevap.data.data ?? [])
+      setYuklendi(true)
+      setHata(null)
     } catch (err) {
       setHata(hataMesaji(err))
     }
@@ -27,7 +31,7 @@ function OdaYonetimiSayfasi() {
       <h1>Oda yönetimi</h1>
       {hata && <p className="hata">{hata}</p>}
 
-      <OdaTipiBolumu odaTipleri={odaTipleri} yenile={odaTipleriniGetir} />
+      <OdaTipiBolumu odaTipleri={odaTipleri} yuklendi={yuklendi} yenile={odaTipleriniGetir} />
       <OdaBolumu odaTipleri={odaTipleri} />
     </main>
   )

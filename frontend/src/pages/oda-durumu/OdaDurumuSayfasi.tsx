@@ -93,7 +93,10 @@ function OdaDurumuSayfasi() {
 
       {hata && <p className="hata">{hata}</p>}
 
-      {!yukleniyor && gosterilen.length === 0 ? (
+      {/* Liste hiç gelmediyse (yükleniyor ya da hata) boş tablo veya "oda yok" yazısı gösterilmez */}
+      {odalar.length === 0 ? (
+        !yukleniyor && !hata && <p className="soluk">Henüz oda yok.</p>
+      ) : gosterilen.length === 0 ? (
         <p className="soluk">Bu durumda oda yok.</p>
       ) : (
         <div className="tablo-kutu bosluklu">

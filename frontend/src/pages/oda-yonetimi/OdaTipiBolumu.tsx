@@ -12,12 +12,13 @@ export type OdaTipi = {
 
 type Props = {
   odaTipleri: OdaTipi[]
+  yuklendi: boolean
   yenile: () => Promise<void>
 }
 
 const bosForm = { ad: '', kapasite: '', aciklama: '', temel_fiyat: '' }
 
-function OdaTipiBolumu({ odaTipleri, yenile }: Props) {
+function OdaTipiBolumu({ odaTipleri, yuklendi, yenile }: Props) {
   const [form, setForm] = useState(bosForm)
   // null: yeni kayıt ekleniyor, sayı: o id'li kayıt düzenleniyor
   const [duzenlenenId, setDuzenlenenId] = useState<number | null>(null)
@@ -113,6 +114,7 @@ function OdaTipiBolumu({ odaTipleri, yenile }: Props) {
           <input
             type="number"
             min={0.01}
+            max={99999999.99}
             step={0.01}
             value={form.temel_fiyat}
             onChange={(e) => setForm({ ...form, temel_fiyat: e.target.value })}
@@ -138,7 +140,7 @@ function OdaTipiBolumu({ odaTipleri, yenile }: Props) {
       {hata && <p className="hata">{hata}</p>}
       {bilgi && <p className="basarili">{bilgi}</p>}
 
-      {odaTipleri.length === 0 ? (
+      {!yuklendi ? null : odaTipleri.length === 0 ? (
         <p className="soluk">Henüz oda tipi yok.</p>
       ) : (
         <div className="tablo-kutu">

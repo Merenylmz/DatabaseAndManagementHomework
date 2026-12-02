@@ -22,6 +22,9 @@ const misafirIdBul = async (kullaniciId: number, rol: string, gelenMisafirId?: n
 
 const rezervasyonOlustur = async (veri: RezervasyonEkle, kullaniciId: number, rol: string) => {
   if (veri.cikis_tarihi <= veri.giris_tarihi) throw hata("Çıkış tarihi girişten sonra olmalı", 400);
+  // en-CA bugünün tarihini YYYY-AA-GG biçiminde verir, gelen tarihle yazı olarak karşılaştırılabilir
+  const bugun = new Date().toLocaleDateString("en-CA");
+  if (veri.giris_tarihi < bugun) throw hata("Geçmiş bir tarihe rezervasyon yapılamaz", 400);
 
   const misafirId = await misafirIdBul(kullaniciId, rol, veri.misafir_id);
 

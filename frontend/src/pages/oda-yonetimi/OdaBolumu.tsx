@@ -29,11 +29,13 @@ function OdaBolumu({ odaTipleri }: { odaTipleri: OdaTipi[] }) {
   const [hata, setHata] = useState<string | null>(null)
   const [bilgi, setBilgi] = useState<string | null>(null)
   const [gonderiliyor, setGonderiliyor] = useState(false)
+  const [yuklendi, setYuklendi] = useState(false)
 
   const odalariGetir = async () => {
     try {
       const cevap = await api.get<ApiCevap<Oda[]>>('/oda')
       setOdalar(cevap.data.data ?? [])
+      setYuklendi(true)
     } catch (err) {
       setHata(hataMesaji(err))
     }
@@ -161,7 +163,7 @@ function OdaBolumu({ odaTipleri }: { odaTipleri: OdaTipi[] }) {
       {hata && <p className="hata">{hata}</p>}
       {bilgi && <p className="basarili">{bilgi}</p>}
 
-      {odalar.length === 0 ? (
+      {!yuklendi ? null : odalar.length === 0 ? (
         <p className="soluk">Henüz oda yok.</p>
       ) : (
         <div className="tablo-kutu">

@@ -30,6 +30,8 @@ function SezonFiyatiSayfasi() {
   const [hata, setHata] = useState<string | null>(null)
   const [bilgi, setBilgi] = useState<string | null>(null)
   const [gonderiliyor, setGonderiliyor] = useState(false)
+  // Liste en az bir kez başarıyla geldi mi? Gelmeden "Tanımlı sezon fiyatı yok" yazmamak için.
+  const [yuklendi, setYuklendi] = useState(false)
 
   useEffect(() => {
     api
@@ -44,6 +46,7 @@ function SezonFiyatiSayfasi() {
         params: { oda_tipi_id: odaTipiId || undefined },
       })
       setFiyatlar(cevap.data.data ?? [])
+      setYuklendi(true)
     } catch (err) {
       setHata(hataMesaji(err))
     }
@@ -168,6 +171,7 @@ function SezonFiyatiSayfasi() {
           <input
             type="number"
             min={0.01}
+            max={99999999.99}
             step={0.01}
             value={form.gecelik_fiyat}
             onChange={(e) => setForm({ ...form, gecelik_fiyat: e.target.value })}
@@ -203,7 +207,7 @@ function SezonFiyatiSayfasi() {
         </label>
       </div>
 
-      {fiyatlar.length === 0 ? (
+      {!yuklendi ? null : fiyatlar.length === 0 ? (
         <p className="soluk">Tanımlı sezon fiyatı yok.</p>
       ) : (
         <div className="tablo-kutu">
