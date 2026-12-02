@@ -11,6 +11,7 @@ import ResepsiyonSayfasi from './pages/resepsiyon/ResepsiyonSayfasi'
 import AramaSayfasi from './pages/arama/AramaSayfasi'
 import RezervasyonlarimSayfasi from './pages/rezervasyon/RezervasyonlarimSayfasi'
 import OdaYonetimiSayfasi from './pages/oda-yonetimi/OdaYonetimiSayfasi'
+import SezonFiyatiSayfasi from './pages/sezon-fiyati/SezonFiyatiSayfasi'
 
 function App() {
   return (
@@ -34,7 +35,7 @@ function App() {
 
             <Route element={<KorumaliSayfa roller={['yonetici']} />}>
               <Route path="/yonetim/odalar" element={<OdaYonetimiSayfasi />} />
-              <Route path="/yonetim/sezon-fiyatlari" element={<YakindaSayfasi baslik="Sezon fiyatları" />} />
+              <Route path="/yonetim/sezon-fiyatlari" element={<SezonFiyatiSayfasi />} />
               <Route path="/yonetim/ek-hizmetler" element={<YakindaSayfasi baslik="Ek hizmetler" />} />
               <Route path="/yonetim/personel" element={<YakindaSayfasi baslik="Personel" />} />
               <Route path="/yonetim/misafirler" element={<YakindaSayfasi baslik="Misafirler" />} />
