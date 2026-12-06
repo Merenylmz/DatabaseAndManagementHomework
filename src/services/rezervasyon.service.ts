@@ -1,5 +1,6 @@
 import prisma from "../config/dbPrisma";
 import { RezervasyonEkle } from "../dtos/rezervasyon.dto";
+import { rezervasyonOnayMailiGonder } from "../utils/mail";
 
 const hata = (mesaj: string, statusCode: number) => Object.assign(new Error(mesaj), { statusCode });
 
@@ -35,7 +36,7 @@ const rezervasyonOlustur = async (veri: RezervasyonEkle, kullaniciId: number, ro
   }
 
   try {
-    return await prisma.rezervasyon.create({
+    const rezervasyon = await prisma.rezervasyon.create({
       data: {
         misafir_id: misafirId,
         oda_id: veri.oda_id,
@@ -46,8 +47,26 @@ const rezervasyonOlustur = async (veri: RezervasyonEkle, kullaniciId: number, ro
         durum: "onayli",
       },
     });
+    const misafir = await prisma.misafir.findUnique({
+      where: { id: misafirId },
+      select: { ad: true, soyad: true, e_posta: true },
+    });
+    if (misafir?.e_posta) {
+      void rezervasyonOnayMailiGonder({
+        aliciEmail: misafir.e_posta,
+        misafirAdSoyad: `${misafir.ad} ${misafir.soyad}`,
+        rezervasyonId: rezervasyon.id,
+        odaNumarasi: oda.oda_numarasi,
+        odaTipi: oda.oda_tipi.ad,
+        girisTarihi: veri.giris_tarihi,
+        cikisTarihi: veri.cikis_tarihi,
+        kisiSayisi: veri.kisi_sayisi,
+      }).catch((err) => {
+        console.error("Rezervasyon onay e-postası gönderilemedi:", err);
+      });
+    }
+    return rezervasyon;
   } catch (error: any) {
-    // Çakışmayı trigger_cakisma.sql yakalar, biz de onun mesajını 409 cevabına çeviririz
     if (String(error?.message).includes("Oda bu tarihlerde dolu")) {
       throw hata("Oda bu tarihlerde dolu", 409);
     }

@@ -44,7 +44,6 @@ app.use("/api/sezon-fiyati", sezonFiyatiRoutes);
 app.use("/api/rezervasyon", rezervasyonApiRoutes);
 app.use("/api/rapor", raporRoutes);
 
-
 startServer();
 app.use(errorHandler);
 export default app;
