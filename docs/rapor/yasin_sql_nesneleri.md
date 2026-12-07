@@ -15,7 +15,9 @@ PostgreSQL'de `CREATE PROCEDURE` ile yazılan bir prosedür `SELECT` içinde ça
 
 **Ne işe yarar?** Aynı oda için tarihleri çakışan iki rezervasyon olmasını engeller. Rezervasyon tablosuna bir kayıt eklenmeden veya güncellenmeden hemen önce (`BEFORE INSERT OR UPDATE`) çalışır. Çakışma varsa hata verir ve kayıt hiç yazılmaz.
 
-**Neden veritabanında?** Bu kontrol sadece backend'de olsaydı, aynı anda gelen iki istek ya da doğrudan SQL ile eklenen bir kayıt kontrolü atlayabilirdi. Trigger, kayıt nereden gelirse gelsin çalışır.
+**Neden veritabanında?** Bu kontrol sadece backend'de olsaydı, doğrudan SQL ile ya da başka bir programla eklenen bir kayıt kontrolü atlayabilirdi. Trigger, kayıt nereden gelirse gelsin çalışır.
+
+**Bilinen sınır:** Aynı oda için iki rezervasyon tam aynı anda kaydedilirse, iki işlem birbirinin henüz kaydedilmemiş satırını göremez ve ikisi de trigger'dan geçebilir. Normal kullanımda istekler milisaniyelerle ayrıldığı için ikinci kayıt reddedilir. Kesin çözüm PostgreSQL'in `EXCLUDE` kısıtı veya tablo kilidi olurdu; bu projede eklenmedi.
 
 ```sql
 CREATE OR REPLACE FUNCTION rezervasyon_cakisma_kontrol() RETURNS trigger AS $$
