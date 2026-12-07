@@ -1,6 +1,6 @@
 # Test senaryoları: oda ve rezervasyon
 
-Tarih: 8 Aralık 2026 (denendiği gün: 7 Aralık 2026).
+Tarih: 7 Aralık 2026.
 Her senaryo "şunu yap, şu sonucu bekle" biçimindedir. Senaryolar API üzerinden, `testler/oda_rezervasyon.test.ts` betiğiyle tek tek denendi.
 
 ## Nasıl çalıştırılır
