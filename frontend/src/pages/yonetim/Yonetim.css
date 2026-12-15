@@ -1,0 +1,149 @@
+.yonetim-baslik {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.yonetim-baslik h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.yonetim-kart {
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.yonetim-kart h2 {
+  margin: 0 0 0.85rem;
+  font-size: 1.15rem;
+}
+
+.yonetim-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.85rem;
+  align-items: end;
+}
+
+.yonetim-alan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.yonetim-alan label {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.yonetim-alan input,
+.yonetim-alan select {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--cizgi);
+  border-radius: 6px;
+  background: var(--yuzey);
+  color: var(--yazi);
+}
+
+.yonetim-alan input:focus,
+.yonetim-alan select:focus {
+  outline: none;
+  border-color: var(--vurgu);
+}
+
+.yonetim-aksiyonlar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.btn-birincil {
+  background: var(--vurgu);
+  color: #ffffff;
+  border-color: var(--vurgu);
+}
+
+.btn-birincil:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.btn-birincil:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-tehlike {
+  color: var(--hata);
+  border-color: #f3c6c2;
+}
+
+.btn-tehlike:hover {
+  border-color: var(--hata);
+  background: #fef3f2;
+}
+
+.tablo-sarici {
+  overflow-x: auto;
+}
+
+.yonetim-tablo {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.yonetim-tablo th,
+.yonetim-tablo td {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--cizgi);
+}
+
+.yonetim-tablo th {
+  color: var(--soluk);
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.arama-kutusu {
+  width: 100%;
+  max-width: 22rem;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--cizgi);
+  border-radius: 6px;
+  background: var(--yuzey);
+  color: var(--yazi);
+}
+
+.etiket-log {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--cizgi);
+  background: var(--arka);
+}
+
+.detay-kod {
+  max-width: 22rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  color: var(--soluk);
+}

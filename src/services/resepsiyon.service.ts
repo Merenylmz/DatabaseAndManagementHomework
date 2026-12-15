@@ -104,7 +104,7 @@ const temizlikKaydiEkle = async(odaId:number, kullaniciId: number, durum: string
     const registry = await prisma.temizlik_Kaydi.create({
         data: {
             oda_id: odaId,
-            personel_id: kullaniciId,
+            personel_id: personalId,
             durum,
         },
         include: {

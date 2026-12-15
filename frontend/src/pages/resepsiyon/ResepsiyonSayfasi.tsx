@@ -75,6 +75,47 @@ function ResepsiyonSayfasi() {
   const [checkOutSonuc, setCheckOutSonuc] = useState<CheckOutSonuc | null>(null)
   const [checkOutHata, setCheckOutHata] = useState<string | null>(null)
 
+  const [odalar, setOdalar] = useState<{ id: number; oda_numarasi: string; durum: string }[]>([])
+  const [temizlikOdaId, setTemizlikOdaId] = useState('')
+  const [temizlikDurum, setTemizlikDurum] = useState('Temizlendi')
+  const [temizlikYukleniyor, setTemizlikYukleniyor] = useState(false)
+  const [temizlikMesaj, setTemizlikMesaj] = useState<string | null>(null)
+  const [temizlikHata, setTemizlikHata] = useState<string | null>(null)
+
+  const odalariYukle = useCallback(async () => {
+    try {
+      const cevap = await api.get<{ data?: { id: number; oda_numarasi: string; durum: string }[] }>(
+        '/oda',
+      )
+      const liste = cevap.data.data ?? []
+      setOdalar(liste)
+      if (liste.length > 0) {
+        setTemizlikOdaId((onceki) => onceki || String(liste[0].id))
+      }
+    } catch {
+    }
+  }, [])
+
+  const temizlikGonder = async (e: FormEvent) => {
+    e.preventDefault()
+    setTemizlikMesaj(null)
+    setTemizlikHata(null)
+    setTemizlikYukleniyor(true)
+
+    try {
+      const cevap = await api.post<{ message?: string }>('/resepsiyon/temizlik', {
+        oda_id: Number(temizlikOdaId),
+        durum: temizlikDurum,
+      })
+      setTemizlikMesaj(cevap.data.message || 'Temizlik kaydı oluşturuldu.')
+      await odalariYukle()
+    } catch (err) {
+      setTemizlikHata(hataMesaji(err))
+    } finally {
+      setTemizlikYukleniyor(false)
+    }
+  }
+
   const hareketleriYukle = useCallback(async () => {
     setListeYukleniyor(true)
     setListeHata(null)
@@ -424,6 +465,58 @@ function ResepsiyonSayfasi() {
             </div>
           )}
         </div>
+      </section>
+      <section className="resepsiyon-kart">
+        <h2>Oda Temizlik Kaydı Ekle</h2>
+        <form className="islem-form" onSubmit={temizlikGonder} style={{ maxWidth: '28rem' }}>
+          <div className="form-alan">
+            <label htmlFor="temizlikOdaId">Oda</label>
+            {odalar.length > 0 ? (
+              <select
+                id="temizlikOdaId"
+                value={temizlikOdaId}
+                onChange={(e) => setTemizlikOdaId(e.target.value)}
+                required
+              >
+                {odalar.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    Oda {o.oda_numarasi} ({o.durum})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                id="temizlikOdaId"
+                type="number"
+                min={1}
+                value={temizlikOdaId}
+                onChange={(e) => setTemizlikOdaId(e.target.value)}
+                placeholder="Oda ID"
+                required
+              />
+            )}
+          </div>
+
+          <div className="form-alan">
+            <label htmlFor="temizlikDurum">Temizlik Durumu</label>
+            <select
+              id="temizlikDurum"
+              value={temizlikDurum}
+              onChange={(e) => setTemizlikDurum(e.target.value)}
+            >
+              <option value="Temizlendi">Temizlendi (Odayı Boşa Alır)</option>
+              <option value="Kısmi Temizlik">Kısmi Temizlik</option>
+              <option value="Bakım Gerekli">Bakım Gerekli</option>
+            </select>
+          </div>
+
+          <button type="submit" className="btn-vurgu" disabled={temizlikYukleniyor}>
+            {temizlikYukleniyor ? 'Kaydediliyor...' : 'Temizlik Kaydı Oluştur'}
+          </button>
+        </form>
+
+        {temizlikMesaj && <p className="basarili">{temizlikMesaj}</p>}
+        {temizlikHata && <p className="hata">{temizlikHata}</p>}
       </section>
     </main>
   )
