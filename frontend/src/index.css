@@ -910,3 +910,137 @@ details summary {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Oda ara: solda kayıt kartı, sağda pano */
+.giris-duzen {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.kayit-karti {
+  background: var(--kart);
+  border: 1px solid var(--cizgi);
+  border-radius: 10px;
+  padding: 26px 24px;
+  position: sticky;
+  top: 84px;
+}
+
+.kayit-karti h1 {
+  margin-bottom: 8px;
+}
+
+.kart-form {
+  display: grid;
+  gap: 18px;
+  margin: 22px 0 16px;
+}
+
+.alan {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.alan > span {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--kul);
+}
+
+.alan input,
+.alan select {
+  width: 100%;
+}
+
+.izgara-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+/* Seçilen oda: kartın altında, kesik çizgiyle ayrılmış */
+.secim {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1.5px dashed var(--cizgi-koyu);
+}
+
+.secim-oda {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.secim-oda .buyuk {
+  font-family: var(--serif);
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.satir.toplam {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  padding-top: 8px;
+  margin-top: 6px;
+  border-top: 1.5px solid var(--murekkep);
+}
+
+.satir.toplam .dolgu {
+  border: 0;
+}
+
+.kucuk {
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.metin-dugme {
+  border: 0;
+  padding: 0.45rem 0.25rem;
+  background: none;
+  color: var(--lobi);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.metin-dugme:hover {
+  background: none;
+  color: var(--pirinc-koyu);
+}
+
+.bos-pano {
+  min-height: 320px;
+}
+
+.bos-pano p {
+  max-width: 46ch;
+  margin: 12px 0 0;
+  color: #c2cdc8;
+}
+
+@media (max-width: 920px) {
+  .giris-duzen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kayit-karti {
+    position: static;
+  }
+
+  .bos-pano {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .izgara-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
