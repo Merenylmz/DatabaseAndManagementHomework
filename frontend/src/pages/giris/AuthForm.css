@@ -43,13 +43,6 @@
 
 .auth-alan input {
   width: 100%;
-  box-sizing: border-box;
-  font: inherit;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid var(--cizgi);
-  border-radius: 6px;
-  background: var(--yuzey);
-  color: var(--yazi);
 }
 
 .auth-alan input:focus {
@@ -61,7 +54,7 @@
   margin-top: 0.4rem;
   padding: 0.6rem 1rem;
   background: var(--vurgu);
-  color: #ffffff;
+  color: #f3eedf;
   border-color: var(--vurgu);
   font-weight: 500;
 }

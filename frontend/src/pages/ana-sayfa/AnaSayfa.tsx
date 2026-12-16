@@ -28,7 +28,7 @@ function AnaSayfa() {
 
   return (
     <main className="sayfa">
-      <h1>Otel Rezervasyon Sistemi</h1>
+      <h1>Bordo Mavi Otel</h1>
       <p>
         Rezervasyon yapmak için <Link to="/giris">giriş yapın</Link> ya da <Link to="/kayit">kayıt olun</Link>.
       </p>

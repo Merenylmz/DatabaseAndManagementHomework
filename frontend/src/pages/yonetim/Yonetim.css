@@ -47,13 +47,6 @@
 .yonetim-alan input,
 .yonetim-alan select {
   width: 100%;
-  box-sizing: border-box;
-  font: inherit;
-  padding: 0.45rem 0.65rem;
-  border: 1px solid var(--cizgi);
-  border-radius: 6px;
-  background: var(--yuzey);
-  color: var(--yazi);
 }
 
 .yonetim-alan input:focus,
@@ -70,7 +63,7 @@
 
 .btn-birincil {
   background: var(--vurgu);
-  color: #ffffff;
+  color: #f3eedf;
   border-color: var(--vurgu);
 }
 
@@ -81,16 +74,6 @@
 .btn-birincil:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-.btn-tehlike {
-  color: var(--hata);
-  border-color: #f3c6c2;
-}
-
-.btn-tehlike:hover {
-  border-color: var(--hata);
-  background: #fef3f2;
 }
 
 .tablo-sarici {
@@ -120,13 +103,6 @@
 .arama-kutusu {
   width: 100%;
   max-width: 22rem;
-  box-sizing: border-box;
-  font: inherit;
-  padding: 0.45rem 0.75rem;
-  border: 1px solid var(--cizgi);
-  border-radius: 6px;
-  background: var(--yuzey);
-  color: var(--yazi);
 }
 
 .etiket-log {

@@ -50,7 +50,7 @@
 }
 
 .resepsiyon-tablo tr.secili-satir {
-  background: #eef6f7;
+  background: #e9dfc8;
 }
 
 .islem-butonlar {
@@ -60,7 +60,7 @@
 
 .btn-vurgu {
   background: var(--vurgu);
-  color: #ffffff;
+  color: #f3eedf;
   border-color: var(--vurgu);
 }
 
@@ -71,16 +71,6 @@
 .btn-vurgu:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-.etiket {
-  display: inline-block;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  border: 1px solid var(--cizgi);
-  background: var(--arka);
 }
 
 .islem-grid {
@@ -110,13 +100,6 @@
 .form-alan input,
 .form-alan select {
   width: 100%;
-  box-sizing: border-box;
-  font: inherit;
-  padding: 0.45rem 0.65rem;
-  border: 1px solid var(--cizgi);
-  border-radius: 6px;
-  background: var(--yuzey);
-  color: var(--yazi);
 }
 
 .form-alan input:focus,
@@ -130,7 +113,7 @@
   padding: 0.85rem;
   border-radius: 6px;
   border: 1px solid var(--basarili);
-  background: #f0f9f2;
+  background: #e2ecdf;
   font-size: 0.9rem;
 }
 
