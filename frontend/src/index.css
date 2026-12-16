@@ -550,3 +550,363 @@ p.basarili {
     margin: 1rem 1rem 0;
   }
 }
+
+/* Anahtar panosu: lobi yeşili dolap, pirinç anahtarlıklar */
+.pano {
+  background: var(--lobi);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 6px var(--lobi-kenar);
+  color: #e9ede8;
+  padding: 22px 26px 26px;
+}
+
+.pano-ust {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+}
+
+.pano-ust h2 {
+  margin: 0;
+  color: var(--pirinc-acik);
+}
+
+.pano-ust p {
+  margin: 0;
+  color: #b9c5c0;
+  font-size: 0.9rem;
+}
+
+.kat {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 10px;
+  padding: 18px 0 10px;
+  border-top: 1px solid rgba(231, 211, 160, 0.14);
+}
+
+.pano-ust + .kat,
+.pano > .kat:first-child {
+  border-top: 0;
+}
+
+.kat-adi {
+  font-family: var(--serif);
+  color: var(--pirinc-acik);
+  padding-top: 2px;
+}
+
+.civiler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 16px;
+}
+
+.yuva {
+  width: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.civi {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #a9b4af;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  position: relative;
+  z-index: 2;
+}
+
+.anahtarlik,
+.bos-iz {
+  position: relative;
+  margin-top: 4px;
+  width: 66px;
+  min-height: 92px;
+  border-radius: 10px 10px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.anahtarlik {
+  border: 0;
+  padding: 19px 4px 9px;
+  background: var(--pirinc);
+  color: #2b1f07;
+  transform-origin: 50% -10px;
+  transition: transform 160ms ease;
+}
+
+/* anahtarlığın deliği */
+.anahtarlik::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--lobi);
+}
+
+/* çiviye bağlayan halka */
+.anahtarlik::after {
+  content: '';
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 12px;
+  height: 16px;
+  margin-left: -6px;
+  border: 2px solid #c9cfcb;
+  border-radius: 50%;
+}
+
+.anahtarlik .no {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  line-height: 1.05;
+}
+
+.anahtarlik .tip {
+  font-size: 0.7rem;
+  margin-top: 2px;
+  opacity: 0.85;
+}
+
+.anahtarlik .fiyat {
+  font-size: 0.74rem;
+  font-weight: 650;
+  margin-top: auto;
+  padding-top: 5px;
+}
+
+.anahtarlik:hover {
+  background: var(--pirinc);
+  transform: rotate(-5deg);
+}
+
+.anahtarlik[aria-pressed='true'] {
+  transform: rotate(-11deg);
+  box-shadow: 0 0 0 3px var(--kagit), 0 10px 18px rgba(0, 0, 0, 0.35);
+}
+
+.anahtarlik:focus-visible {
+  outline: 3px solid var(--pirinc-acik);
+  outline-offset: 3px;
+}
+
+/* Çivi boş: misafir anahtarı almış, oda dolu */
+.bos-iz {
+  padding: 18px 4px 8px;
+  border: 1.5px dashed rgba(231, 211, 160, 0.28);
+  background: none;
+  color: #b5c2bc;
+  font-size: 0.76rem;
+}
+
+.bos-iz .no {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  color: #d3dcd8;
+}
+
+.bos-iz:hover {
+  background: none;
+  border-color: rgba(231, 211, 160, 0.6);
+}
+
+.bos-iz[aria-pressed='true'] {
+  border-style: solid;
+  border-color: var(--pirinc-acik);
+  color: #fff;
+}
+
+/* Tıklanamayan panoda anahtarlar soluk görünmesin */
+.anahtarlik:disabled,
+.bos-iz:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.anahtarlik:disabled:hover {
+  transform: none;
+}
+
+.anahtarlik.temizlikte {
+  background: var(--temizlik);
+  color: #fff;
+}
+
+.anahtarlik .kurdele {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62%;
+  height: 14px;
+  background: var(--bakim);
+  transform: rotate(-18deg);
+  color: #fff;
+  font-size: 0.62rem;
+  line-height: 14px;
+  font-weight: 600;
+}
+
+/* Pano ilk açılınca anahtarlar sırayla sallanır */
+@keyframes sallan {
+  0% { transform: rotate(-16deg); }
+  40% { transform: rotate(8deg); }
+  70% { transform: rotate(-3deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.pano .anahtarlik {
+  animation: sallan 720ms cubic-bezier(0.3, 0.7, 0.4, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 22ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pano .anahtarlik {
+    animation: none;
+    transition: none;
+  }
+}
+
+.lejant {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 16px;
+  font-size: 0.85rem;
+  color: #c2cdc8;
+}
+
+.lejant span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lejant i {
+  display: inline-block;
+  width: 14px;
+  height: 18px;
+  border-radius: 3px 3px 6px 6px;
+}
+
+.lejant .l-bos {
+  background: var(--pirinc);
+}
+
+.lejant .l-dolu {
+  border: 1.5px dashed rgba(231, 211, 160, 0.5);
+}
+
+.lejant .l-temizlik {
+  background: var(--temizlik);
+}
+
+.lejant .l-bakim {
+  background: var(--pirinc);
+  box-shadow: inset 0 7px 0 -3px var(--bakim);
+}
+
+/* Pano solda, seçilen odanın bilgisi sağda */
+.pano-duzen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+.yan-panel {
+  background: var(--kart);
+  border: 1px solid var(--cizgi);
+  border-radius: 10px;
+  padding: 20px;
+  position: sticky;
+  top: 84px;
+}
+
+.yan-panel h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.3rem;
+}
+
+.yan-panel .buyuk {
+  font-family: var(--serif);
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+/* Noktalı hizalı satır: sol yazı ..... sağ değer */
+.satirlar {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 4px;
+}
+
+.satir {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.satir .dolgu {
+  flex: 1;
+  min-width: 16px;
+  border-bottom: 1.5px dotted var(--cizgi-koyu);
+  transform: translateY(-4px);
+}
+
+.satir .tutar {
+  white-space: nowrap;
+}
+
+@media (max-width: 1000px) {
+  .pano-duzen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .yan-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .pano {
+    padding: 18px 14px 20px;
+  }
+
+  .kat {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .civiler {
+    gap: 18px 10px;
+  }
+
+  .yuva {
+    width: 70px;
+  }
+}
+
+details summary {
+  cursor: pointer;
+  color: var(--lobi);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
