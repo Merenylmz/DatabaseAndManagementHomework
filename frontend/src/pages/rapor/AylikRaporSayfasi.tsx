@@ -19,6 +19,7 @@ const paraYaz = (tutar: number) => `${tutar.toLocaleString('tr-TR')} ₺`
 const yuzdeYaz = (oran: number) => `%${oran.toLocaleString('tr-TR')}`
 
 const buYil = new Date().getFullYear()
+const buAy = new Date().getMonth()
 // Seçilebilen yıllar: geçen yıl, bu yıl, gelecek yıl
 const yillar = [buYil - 1, buYil, buYil + 1]
 
@@ -52,16 +53,19 @@ function AylikRaporSayfasi() {
   const toplamGelir = aylar.reduce((t, a) => t + a.gelir, 0)
   const toplamDoluGece = aylar.reduce((t, a) => t + a.dolu_gece, 0)
   const toplamOdaGece = aylar.reduce((t, a) => t + a.toplam_oda * a.gun_sayisi, 0)
+  // Bu yılın raporunda içinde bulunulan ay grafikte pirinç renkle işaretlenir
+  const vurguAy = yil === buYil ? buAy : undefined
   const yillikDoluluk = toplamOdaGece ? Math.round((10000 * toplamDoluGece) / toplamOdaGece) / 100 : 0
 
   return (
     <main className="sayfa">
-      <h1>Aylık rapor</h1>
-      <p className="soluk">Seçilen yılın her ayı için doluluk oranı ve gelir.</p>
-
-      <div className="arama-form">
-        <label>
-          Yıl
+      <div className="rapor-baslik">
+        <div>
+          <h1>{yil} raporu</h1>
+          <p className="soluk">Seçilen yılın her ayı için doluluk oranı ve gelir.</p>
+        </div>
+        <label className="alan">
+          <span>Yıl</span>
           <select value={yil} onChange={(e) => setYil(Number(e.target.value))}>
             {yillar.map((y) => (
               <option key={y} value={y}>
@@ -77,31 +81,34 @@ function AylikRaporSayfasi() {
 
       {!yukleniyor && aylar.length > 0 && (
         <>
-          <div className="ozet-kutular">
-            <div className="ozet-kutu">
-              <span className="soluk">Yıllık gelir</span>
-              <b>{paraYaz(toplamGelir)}</b>
+          <dl className="rapor-ozet">
+            <div>
+              <dt>Yıllık gelir</dt>
+              <dd>{paraYaz(toplamGelir)}</dd>
             </div>
-            <div className="ozet-kutu">
-              <span className="soluk">Yıllık doluluk</span>
-              <b>{yuzdeYaz(yillikDoluluk)}</b>
+            <div>
+              <dt>Yıllık doluluk</dt>
+              <dd>{yuzdeYaz(yillikDoluluk)}</dd>
             </div>
-            <div className="ozet-kutu">
-              <span className="soluk">Satılan gece</span>
-              <b>{toplamDoluGece.toLocaleString('tr-TR')}</b>
+            <div>
+              <dt>Satılan gece</dt>
+              <dd>{toplamDoluGece.toLocaleString('tr-TR')}</dd>
+              <small>{toplamOdaGece.toLocaleString('tr-TR')} oda-gece içinden</small>
             </div>
-          </div>
+          </dl>
 
           <div className="grafikler">
             <CubukGrafik
               baslik="Doluluk oranı"
               degerler={aylar.map((a, i) => ({ etiket: AY_ADLARI[i], deger: a.doluluk_orani }))}
               enBuyuk={100}
+              vurgu={vurguAy}
               yaz={yuzdeYaz}
             />
             <CubukGrafik
               baslik="Gelir"
               degerler={aylar.map((a, i) => ({ etiket: AY_ADLARI[i], deger: a.gelir }))}
+              vurgu={vurguAy}
               yaz={paraYaz}
             />
           </div>

@@ -120,7 +120,7 @@ function MisafirListesiSayfasi() {
     <main className="sayfa">
       <div className="yonetim-baslik">
         <div>
-          <h1>Misafir Listesi</h1>
+          <h1>Misafir listesi</h1>
           <p className="soluk" style={{ margin: '0.2rem 0 0' }}>
             Kayıtlı misafirleri arayın ve bilgilerini düzenleyin
           </p>
@@ -144,7 +144,7 @@ function MisafirListesiSayfasi() {
 
       {duzenlenenId !== null && (
         <section className="yonetim-kart">
-          <h2>Misafir Düzenle (#{duzenlenenId})</h2>
+          <h2>Misafiri düzenle (#{duzenlenenId})</h2>
           <form className="yonetim-form" onSubmit={guncelle}>
             <div className="yonetim-alan">
               <label htmlFor="mAd">Ad</label>

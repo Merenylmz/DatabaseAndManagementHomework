@@ -103,7 +103,7 @@ function PersonelYonetimiSayfasi() {
     <main className="sayfa">
       <div className="yonetim-baslik">
         <div>
-          <h1>Personel Yönetimi</h1>
+          <h1>Personel yönetimi</h1>
           <p className="soluk" style={{ margin: '0.2rem 0 0' }}>
             Otel personel kayıtlarını ekleyin, güncelleyin veya kaldırın
           </p>
@@ -114,7 +114,7 @@ function PersonelYonetimiSayfasi() {
       </div>
 
       <section className="yonetim-kart">
-        <h2>{duzenlenenId !== null ? `Personel Düzenle (#${duzenlenenId})` : 'Yeni Personel Ekle'}</h2>
+        <h2>{duzenlenenId !== null ? `Personeli düzenle (#${duzenlenenId})` : 'Yeni personel ekle'}</h2>
         <form className="yonetim-form" onSubmit={kaydet}>
           <div className="yonetim-alan">
             <label htmlFor="personelAd">Ad</label>
@@ -170,7 +170,7 @@ function PersonelYonetimiSayfasi() {
       </section>
 
       <section className="yonetim-kart">
-        <h2>Personel Listesi</h2>
+        <h2>Personel listesi</h2>
         {yukleniyor ? (
           <p className="soluk">Yükleniyor...</p>
         ) : personeller.length === 0 ? (

@@ -28,11 +28,49 @@ function AnaSayfa() {
 
   return (
     <main className="sayfa">
-      <h1>Bordo Mavi Otel</h1>
-      <p>
-        Rezervasyon yapmak için <Link to="/giris">giriş yapın</Link> ya da <Link to="/kayit">kayıt olun</Link>.
-      </p>
-      <p className={bagli === null ? 'soluk' : bagli ? 'basarili' : 'hata'}>{durum}</p>
+      <div className="karsilama">
+        <section>
+          <h1 className="karsilama-baslik">Bordo Mavi Otel</h1>
+          <p className="karsilama-yazi">
+            Tarihleri seçin, panoda asılı duran anahtarlardan birini alın. Boş odaları görmek ve rezervasyon yapmak için
+            giriş yapın ya da yeni hesap açın.
+          </p>
+          <div className="dugmeler">
+            <Link to="/giris" className="dugme-bag ana">
+              Giriş yap
+            </Link>
+            <Link to="/kayit" className="dugme-bag">
+              Kayıt ol
+            </Link>
+          </div>
+          <p className={bagli === null ? 'soluk kucuk' : bagli ? 'basarili kucuk' : 'hata kucuk'}>{durum}</p>
+        </section>
+
+        {/* Süs amaçlı küçük pano, gerçek oda verisi değil */}
+        <div className="pano karsilama-pano" aria-hidden="true">
+          {[3, 2, 1].map((kat) => (
+            <div className="kat" key={kat}>
+              <div className="kat-adi">{kat}. kat</div>
+              <div className="civiler">
+                {[1, 2, 3, 4].map((n) => (
+                  <div className="yuva" key={n}>
+                    <span className="civi" />
+                    {(kat + n) % 3 === 0 ? (
+                      <span className="bos-iz">
+                        <span className="no">{kat * 100 + n}</span>
+                      </span>
+                    ) : (
+                      <span className="anahtarlik">
+                        <span className="no">{kat * 100 + n}</span>
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </main>
   )
 }

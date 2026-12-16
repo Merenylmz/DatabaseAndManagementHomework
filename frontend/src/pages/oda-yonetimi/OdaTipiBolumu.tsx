@@ -166,7 +166,7 @@ function OdaTipiBolumu({ odaTipleri, yuklendi, yenile }: Props) {
                       <button type="button" onClick={() => duzenle(t)}>
                         Düzenle
                       </button>
-                      <button type="button" onClick={() => sil(t)}>
+                      <button type="button" className="btn-tehlike" onClick={() => sil(t)}>
                         Sil
                       </button>
                     </div>

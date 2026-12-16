@@ -45,6 +45,14 @@ const sayiAl = (satir: HareketSatir, anahtarlar: string[]): number | null => {
   return null
 }
 
+const odemeAdi: Record<string, string> = {
+  nakit: 'Nakit',
+  kredi_karti: 'Kredi kartı',
+  havale: 'Havale / EFT',
+}
+
+const bugunYazi = () => new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
+
 const tarihBicimle = (deger: string): string => {
   if (deger === '-') return '-'
   const t = new Date(deger)
@@ -149,7 +157,8 @@ function ResepsiyonSayfasi() {
   useEffect(() => {
     void hareketleriYukle()
     void ekHizmetleriYukle()
-  }, [hareketleriYukle, ekHizmetleriYukle])
+    void odalariYukle()
+  }, [hareketleriYukle, ekHizmetleriYukle, odalariYukle])
 
   const satirdanSec = (satir: HareketSatir, index: number) => {
     setSeciliIndex(index)
@@ -161,7 +170,45 @@ function ResepsiyonSayfasi() {
       setHizmetKonaklamaId(String(konaklamaId))
       setCheckOutKonaklamaId(String(konaklamaId))
     }
+    document.getElementById('islemler')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
+
+  // vw_bugunku_hareketler her satır için islem_turu verir: 'Giriş Yapacak' ya da 'Çıkış Yapacak'.
+  // Check-in ya da check-out yapılan satır view'dan düşer.
+  const hareketTuru = (satir: HareketSatir) => metinAl(satir, ['islem_turu', 'hareket_tipi', 'hareket', 'tip'])
+  const satirlar = hareketler.map((satir, i) => ({ satir, i }))
+  const gelecekler = satirlar.filter(({ satir }) => hareketTuru(satir).startsWith('Giriş'))
+  const ayrilacaklar = satirlar.filter(({ satir }) => hareketTuru(satir).startsWith('Çıkış'))
+
+  const hareketListesi = (liste: typeof satirlar, bosYazi: string) =>
+    liste.length === 0 ? (
+      <p className="soluk">{bosYazi}</p>
+    ) : (
+      <ul className="liste">
+        {liste.map(({ satir, i }) => {
+          const rezId = metinAl(satir, ['rezervasyon_id', 'id'])
+          const konaklamaId = metinAl(satir, ['konaklama_id'])
+          const misafir = metinAl(satir, ['misafir_ad_soyad', 'misafir_adi', 'ad_soyad'])
+          const oda = metinAl(satir, ['oda_numarasi', 'oda_no', 'oda'])
+          const giris = tarihBicimle(metinAl(satir, ['giris_tarihi']))
+          const cikis = tarihBicimle(metinAl(satir, ['cikis_tarihi']))
+          return (
+            <li key={`${rezId}-${i}`} className={seciliIndex === i ? 'secili-satir' : undefined}>
+              <div>
+                <span className="oda-no">{oda}</span> {misafir}
+                <div className="soluk kucuk">
+                  Rezervasyon #{rezId}
+                  {konaklamaId !== '-' && `, konaklama #${konaklamaId}`}, {giris} – {cikis}
+                </div>
+              </div>
+              <button type="button" className="kucuk-dugme" onClick={() => satirdanSec(satir, i)}>
+                Seç
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    )
 
   const checkInGonder = async (e: FormEvent) => {
     e.preventDefault()
@@ -170,7 +217,6 @@ function ResepsiyonSayfasi() {
     setCheckInYukleniyor(true)
 
     try {
-      
       const cevap = await api.post<{ message?: string; konaklama?: { id: number } }>(
         '/resepsiyon/check-in',
         { rezervasyon_id: Number(checkInRezId) },
@@ -226,8 +272,6 @@ function ResepsiyonSayfasi() {
         konaklama_id: Number(checkOutKonaklamaId),
         odeme_turu: odemeTuru,
       })
-      console.log(cevap);
-      
       setCheckOutSonuc(cevap.data)
       setCheckOutKonaklamaId('')
       await hareketleriYukle()
@@ -242,89 +286,41 @@ function ResepsiyonSayfasi() {
     <main className="sayfa">
       <div className="resepsiyon-baslik">
         <div>
-          <h1>Resepsiyon Paneli</h1>
-          <p className="soluk" style={{ margin: '0.2rem 0 0' }}>
-            Bugünkü giriş/çıkış hareketleri, check-in, ek hizmet ve ödeme işlemleri
-          </p>
+          <h1>{bugunYazi()}</h1>
+          {!listeYukleniyor && !listeHata && (
+            <p className="ozet-cumle">
+              Bugün <b>{gelecekler.length}</b> misafir gelecek, <b>{ayrilacaklar.length}</b> misafir ayrılacak.
+            </p>
+          )}
         </div>
         <button type="button" onClick={() => void hareketleriYukle()} disabled={listeYukleniyor}>
-          {listeYukleniyor ? 'Yenileniyor...' : 'Listeyi Yenile'}
+          {listeYukleniyor ? 'Yenileniyor...' : 'Listeyi yenile'}
         </button>
       </div>
 
-      <section className="resepsiyon-kart">
-        <h2>Bugünkü Giriş / Çıkış Listesi</h2>
+      {listeHata && <p className="hata">{listeHata}</p>}
 
-        {listeHata && <p className="hata">{listeHata}</p>}
-
-        {listeYukleniyor ? (
-          <p className="soluk">Hareketler yükleniyor...</p>
-        ) : hareketler.length === 0 ? (
-          <p className="soluk">
-            Bugün için planlanmış giriş veya çıkış hareketi bulunmuyor. Aşağıdaki formlardan doğrudan
-            Rezervasyon veya Konaklama ID girerek işlem yapabilirsiniz.
-          </p>
-        ) : (
-          <div className="tablo-sarici">
-            <table className="resepsiyon-tablo">
-              <thead>
-                <tr>
-                  <th>Hareket</th>
-                  <th>Rez. ID</th>
-                  <th>Konaklama ID</th>
-                  <th>Misafir</th>
-                  <th>Oda</th>
-                  <th>Giriş</th>
-                  <th>Çıkış</th>
-                  <th>Durum</th>
-                  <th>İşlem</th>
-                </tr>
-              </thead>
-              <tbody>
-                {hareketler.map((satir, i) => {
-                  const hareket = metinAl(satir, ['hareket_tipi', 'hareket', 'tip', 'islem_tipi'])
-                  const rezId = metinAl(satir, ['rezervasyon_id', 'id'])
-                  const konaklamaId = metinAl(satir, ['konaklama_id'])
-                  const misafir =
-                    metinAl(satir, ['misafir_ad_soyad', 'misafir_adi', 'ad_soyad'], '') ||
-                    `${metinAl(satir, ['misafir_ad', 'ad'], '')} ${metinAl(satir, ['misafir_soyad', 'soyad'], '')}`.trim() ||
-                    '-'
-                  const oda = metinAl(satir, ['oda_numarasi', 'oda_no', 'oda'])
-                  const giris = tarihBicimle(metinAl(satir, ['giris_tarihi', 'planlanan_giris']))
-                  const cikis = tarihBicimle(metinAl(satir, ['cikis_tarihi', 'planlanan_cikis']))
-                  const durum = metinAl(satir, ['durum', 'rezervasyon_durumu', 'oda_durumu'])
-
-                  return (
-                    <tr key={`${rezId}-${konaklamaId}-${i}`} className={seciliIndex === i ? 'secili-satir' : ''}>
-                      <td>
-                        <span className="etiket">{hareket}</span>
-                      </td>
-                      <td>#{rezId}</td>
-                      <td>{konaklamaId !== '-' ? `#${konaklamaId}` : '-'}</td>
-                      <td>{misafir}</td>
-                      <td>{oda}</td>
-                      <td>{giris}</td>
-                      <td>{cikis}</td>
-                      <td>{durum}</td>
-                      <td>
-                        <div className="islem-butonlar">
-                          <button type="button" onClick={() => satirdanSec(satir, i)}>
-                            Seç
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+      {/* Listedeki "Seç" düğmesi rezervasyon numarasını aşağıdaki formlara yazar */}
+      <div className="iki-sutun">
+        <section className="resepsiyon-kart">
+          <div className="kart-baslik">
+            <h2>Bugün gelecekler</h2>
+            <span className="soluk">{gelecekler.length}</span>
           </div>
-        )}
-      </section>
+          {listeYukleniyor ? <p className="soluk">Yükleniyor...</p> : hareketListesi(gelecekler, 'Bugün gelen misafir yok.')}
+        </section>
+        <section className="resepsiyon-kart">
+          <div className="kart-baslik">
+            <h2>Bugün ayrılacaklar</h2>
+            <span className="soluk">{ayrilacaklar.length}</span>
+          </div>
+          {listeYukleniyor ? <p className="soluk">Yükleniyor...</p> : hareketListesi(ayrilacaklar, 'Bugün ayrılan misafir yok.')}
+        </section>
+      </div>
 
-      <section className="islem-grid">
+      <section className="islem-grid" id="islemler">
         <div className="resepsiyon-kart">
-          <h2>Check-in Yap</h2>
+          <h2>Check-in</h2>
           <form className="islem-form" onSubmit={checkInGonder}>
             <div className="form-alan">
               <label htmlFor="checkInRezId">Rezervasyon ID</label>
@@ -340,7 +336,7 @@ function ResepsiyonSayfasi() {
             </div>
 
             <button type="submit" className="btn-vurgu" disabled={checkInYukleniyor}>
-              {checkInYukleniyor ? 'İşleniyor...' : 'Check-in Tamamla'}
+              {checkInYukleniyor ? 'İşleniyor...' : 'Check-in yap'}
             </button>
           </form>
 
@@ -349,7 +345,7 @@ function ResepsiyonSayfasi() {
         </div>
 
         <div className="resepsiyon-kart">
-          <h2>Ek Hizmet Ekle</h2>
+          <h2>Ek hizmet ekle</h2>
           <form className="islem-form" onSubmit={ekHizmetGonder}>
             <div className="form-alan">
               <label htmlFor="hizmetKonaklamaId">Konaklama ID</label>
@@ -405,7 +401,7 @@ function ResepsiyonSayfasi() {
             </div>
 
             <button type="submit" className="btn-vurgu" disabled={hizmetYukleniyor}>
-              {hizmetYukleniyor ? 'Ekleniyor...' : 'Hizmeti Ekle'}
+              {hizmetYukleniyor ? 'Ekleniyor...' : 'Hizmeti ekle'}
             </button>
           </form>
 
@@ -414,7 +410,7 @@ function ResepsiyonSayfasi() {
         </div>
 
         <div className="resepsiyon-kart">
-          <h2>Check-out & Ödeme Al</h2>
+          <h2>Check-out ve ödeme</h2>
           <form className="islem-form" onSubmit={checkOutGonder}>
             <div className="form-alan">
               <label htmlFor="checkOutKonaklamaId">Konaklama ID</label>
@@ -443,7 +439,7 @@ function ResepsiyonSayfasi() {
             </div>
 
             <button type="submit" className="btn-vurgu" disabled={checkOutYukleniyor}>
-              {checkOutYukleniyor ? 'Hesaplanıyor...' : 'Ödemeyi Al & Check-out Yap'}
+              {checkOutYukleniyor ? 'Hesaplanıyor...' : 'Ödemeyi al, check-out yap'}
             </button>
           </form>
 
@@ -451,23 +447,34 @@ function ResepsiyonSayfasi() {
 
           {checkOutSonuc && (
             <div className="makbuz-kutu">
-              <p className="makbuz-tutar">
-                Toplam Tahsilat: {Number(checkOutSonuc.hesaplanan_tutar).toLocaleString('tr-TR')} ₺
-              </p>
-              <p>
-                Ödeme Türü: <strong>{checkOutSonuc.odeme?.odeme_turu ?? odemeTuru}</strong>
-              </p>
-              {checkOutSonuc.oda?.durum && (
-                <p>
-                  Oda Durumu: <strong>{checkOutSonuc.oda.durum}</strong>
-                </p>
-              )}
+              <div className="satirlar">
+                <div className="satir">
+                  <span>Ödeme türü</span>
+                  <span className="dolgu" />
+                  <span className="tutar">{odemeAdi[checkOutSonuc.odeme?.odeme_turu ?? odemeTuru] ?? odemeTuru}</span>
+                </div>
+                {checkOutSonuc.oda?.durum && (
+                  <div className="satir">
+                    <span>Oda {checkOutSonuc.oda.oda_numarasi} durumu</span>
+                    <span className="dolgu" />
+                    <span className="tutar">{checkOutSonuc.oda.durum}</span>
+                  </div>
+                )}
+                <div className="satir toplam">
+                  <span>Toplam tahsilat</span>
+                  <span className="dolgu" />
+                  <span className="tutar makbuz-tutar">
+                    {Number(checkOutSonuc.hesaplanan_tutar).toLocaleString('tr-TR')} ₺
+                  </span>
+                </div>
+              </div>
+              <span className="damga">Hesap kapandı</span>
             </div>
           )}
         </div>
       </section>
       <section className="resepsiyon-kart">
-        <h2>Oda Temizlik Kaydı Ekle</h2>
+        <h2>Temizlik kaydı</h2>
         <form className="islem-form" onSubmit={temizlikGonder} style={{ maxWidth: '28rem' }}>
           <div className="form-alan">
             <label htmlFor="temizlikOdaId">Oda</label>
@@ -511,7 +518,7 @@ function ResepsiyonSayfasi() {
           </div>
 
           <button type="submit" className="btn-vurgu" disabled={temizlikYukleniyor}>
-            {temizlikYukleniyor ? 'Kaydediliyor...' : 'Temizlik Kaydı Oluştur'}
+            {temizlikYukleniyor ? 'Kaydediliyor...' : 'Temizlik kaydı oluştur'}
           </button>
         </form>
 

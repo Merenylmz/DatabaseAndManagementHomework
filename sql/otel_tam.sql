@@ -349,9 +349,10 @@ BEGIN
     JOIN rezervasyon r ON k.rezervasyon_id = r.id
     JOIN oda o ON r.oda_id = o.id
     JOIN oda_tipi ot ON o.oda_tipi_id = ot.id
+    -- Aynı gün giriş-çıkış yapan misafir de en az 1 gece öder
     CROSS JOIN generate_series(
         k.gerceklesen_giris::DATE,
-        COALESCE(k.gerceklesen_cikis::DATE, CURRENT_DATE) - INTERVAL '1 day',
+        GREATEST(COALESCE(k.gerceklesen_cikis::DATE, CURRENT_DATE), k.gerceklesen_giris::DATE + 1) - INTERVAL '1 day',
         '1 day'::interval
     ) AS stay_date
     LEFT JOIN sezon_fiyati sf ON sf.oda_tipi_id = o.oda_tipi_id
@@ -512,22 +513,29 @@ BEGIN
 -- Kaynak: sql/view1_bugunku_hareketler.sql
 DROP VIEW IF EXISTS vw_bugunku_hareketler;
 
+-- Bugün yapılacak işler: check-in bekleyen gelişler ve check-out bekleyen ayrılışlar.
+-- İşlemi yapılmış satır listeden düşer. konaklama_id, check-out formunu doldurmak için.
 CREATE VIEW vw_bugunku_hareketler AS
 SELECT 
     r.id AS rezervasyon_id,
+    k.id AS konaklama_id,
     m.ad || ' ' || m.soyad AS misafir_ad_soyad,
     o.oda_numarasi,
     r.giris_tarihi,
     r.cikis_tarihi,
     CASE 
-        WHEN r.giris_tarihi = CURRENT_DATE THEN 'Giriş Yapacak'
-        WHEN r.cikis_tarihi = CURRENT_DATE THEN 'Çıkış Yapacak'
+        WHEN k.id IS NULL THEN 'Giriş Yapacak'
+        ELSE 'Çıkış Yapacak'
     END AS islem_turu
 FROM rezervasyon r
 JOIN misafir m ON r.misafir_id = m.id
 JOIN oda o ON r.oda_id = o.id
-WHERE (r.giris_tarihi = CURRENT_DATE OR r.cikis_tarihi = CURRENT_DATE)
-  AND r.durum <> 'iptal';
+LEFT JOIN konaklama k ON k.rezervasyon_id = r.id
+WHERE r.durum = 'onayli'
+  AND (
+        (r.giris_tarihi = CURRENT_DATE AND k.id IS NULL)
+     OR (r.cikis_tarihi = CURRENT_DATE AND k.id IS NOT NULL AND k.gerceklesen_cikis IS NULL)
+  );
 
 -- Kaynak: sql/view_oda_durumu.sql
 DROP VIEW IF EXISTS vw_oda_durumu;

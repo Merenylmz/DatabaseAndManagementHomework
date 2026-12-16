@@ -2,99 +2,115 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
 
-.resepsiyon-baslik h1 {
+/* Tarihin altındaki tek cümlelik özet, sayılar pirinç renginde */
+.ozet-cumle {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  line-height: 1.35;
+  max-width: 46ch;
   margin: 0;
-  font-size: 1.5rem;
+}
+
+.ozet-cumle b {
+  font-weight: 400;
+  color: var(--pirinc-koyu);
+}
+
+.iki-sutun {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
 }
 
 .resepsiyon-kart {
-  background: var(--yuzey);
+  background: var(--kart);
   border: 1px solid var(--cizgi);
-  border-radius: 8px;
-  padding: 1.25rem;
-  margin-bottom: 1.25rem;
+  border-radius: 10px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.iki-sutun .resepsiyon-kart,
+.islem-grid .resepsiyon-kart {
+  margin-bottom: 0;
 }
 
 .resepsiyon-kart h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.15rem;
+  margin: 0 0 0.9rem;
+  font-size: 1.35rem;
 }
 
-.tablo-sarici {
-  overflow-x: auto;
-}
-
-.resepsiyon-tablo {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-
-.resepsiyon-tablo th,
-.resepsiyon-tablo td {
-  text-align: left;
-  padding: 0.65rem 0.75rem;
-  border-bottom: 1px solid var(--cizgi);
-  white-space: nowrap;
-}
-
-.resepsiyon-tablo th {
-  color: var(--soluk);
-  font-weight: 600;
-  font-size: 0.85rem;
-}
-
-.resepsiyon-tablo tr.secili-satir {
-  background: #e9dfc8;
-}
-
-.islem-butonlar {
+.kart-baslik {
   display: flex;
-  gap: 0.4rem;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
 }
 
-.btn-vurgu {
-  background: var(--vurgu);
-  color: #f3eedf;
-  border-color: var(--vurgu);
+.liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.btn-vurgu:hover:not(:disabled) {
-  opacity: 0.9;
+.liste li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--cizgi);
 }
 
-.btn-vurgu:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.liste li:last-child {
+  border-bottom: 0;
+}
+
+.liste li.secili-satir {
+  background: #e9dfc8;
+  margin: 0 -10px;
+  padding-inline: 10px;
+  border-radius: 6px;
+}
+
+.liste .oda-no {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  display: inline-block;
+  min-width: 46px;
 }
 
 .islem-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 18px;
+  margin-bottom: 18px;
+  scroll-margin-top: 90px;
 }
 
 .islem-form {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 16px;
 }
 
 .form-alan {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 2px;
   min-width: 0;
 }
 
 .form-alan label {
   font-size: 0.85rem;
   font-weight: 500;
+  color: var(--kul);
 }
 
 .form-alan input,
@@ -102,33 +118,36 @@
   width: 100%;
 }
 
-.form-alan input:focus,
-.form-alan select:focus {
-  outline: none;
-  border-color: var(--vurgu);
-}
-
+/* Check-out sonrası makbuz: folyo gibi noktalı satırlar ve damga */
 .makbuz-kutu {
-  margin-top: 0.85rem;
-  padding: 0.85rem;
-  border-radius: 6px;
-  border: 1px solid var(--basarili);
-  background: #e2ecdf;
-  font-size: 0.9rem;
-}
-
-.makbuz-kutu p {
-  margin: 0.2rem 0;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--cizgi-koyu);
 }
 
 .makbuz-tutar {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--basarili);
+  color: var(--murekkep);
 }
 
-@media (max-width: 860px) {
+.damga {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 4px 12px;
+  border: 2px solid var(--basari);
+  border-radius: 4px;
+  color: var(--basari);
+  font-family: var(--serif);
+  transform: rotate(-4deg);
+}
+
+@media (max-width: 960px) {
   .islem-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .iki-sutun {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

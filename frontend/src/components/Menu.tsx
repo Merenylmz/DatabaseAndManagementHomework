@@ -18,6 +18,7 @@ const rolMenusu: Record<Rol, Baglanti[]> = {
   yonetici: [
     // Odalar, sezon fiyatları, ek hizmetler, personel, misafirler: YonetimSekmeleri.tsx
     { adres: '/yonetim/odalar', yazi: 'Yönetim' },
+    { adres: '/resepsiyon', yazi: 'Resepsiyon' },
     { adres: '/oda-durumu', yazi: 'Oda durumu' },
     { adres: '/rapor', yazi: 'Aylık rapor' },
     { adres: '/islem-gecmisi', yazi: 'İşlem geçmişi' },

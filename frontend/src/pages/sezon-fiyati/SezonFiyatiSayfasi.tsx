@@ -237,7 +237,7 @@ function SezonFiyatiSayfasi() {
                         <button type="button" onClick={() => duzenle(f)}>
                           Düzenle
                         </button>
-                        <button type="button" onClick={() => sil(f)}>
+                        <button type="button" className="btn-tehlike" onClick={() => sil(f)}>
                           Sil
                         </button>
                       </div>

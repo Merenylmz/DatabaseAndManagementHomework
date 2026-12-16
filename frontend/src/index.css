@@ -370,6 +370,11 @@ p.basarili {
   color: var(--pirinc-koyu);
 }
 
+.etiket-otelde {
+  color: var(--lobi);
+  font-weight: 600;
+}
+
 .etiket-dolu {
   color: var(--murekkep);
 }
@@ -1042,5 +1047,188 @@ details summary {
 @media (max-width: 640px) {
   .izgara-2 {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Yönetim formları kartın içinde */
+form.arama-form {
+  padding: 18px 22px 22px;
+  background: var(--kart);
+  border: 1px solid var(--cizgi);
+  border-radius: 10px;
+}
+
+/* Aylık rapor: başlık ve yıl seçimi aynı satırda, altında sayı şeridi */
+.rapor-baslik {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.rapor-baslik .alan {
+  min-width: 9rem;
+}
+
+.rapor-ozet {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 1.5rem;
+  border-top: 1.5px solid var(--murekkep);
+  border-bottom: 1px solid var(--cizgi);
+}
+
+.rapor-ozet > div {
+  padding: 16px 16px 16px 0;
+}
+
+.rapor-ozet > div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--cizgi);
+}
+
+.rapor-ozet dt {
+  color: var(--kul);
+  font-size: 0.875rem;
+}
+
+.rapor-ozet dd {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-size: 1.7rem;
+}
+
+.rapor-ozet small {
+  color: var(--kul);
+  font-size: 0.8rem;
+}
+
+.grafik-cubuk.vurgulu {
+  background: var(--pirinc);
+}
+
+@media (max-width: 640px) {
+  .rapor-ozet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rapor-ozet > div + div {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--cizgi);
+  }
+}
+
+/* Karşılama sayfası: solda yazı, sağda süs panosu */
+.karsilama {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  min-height: 60vh;
+}
+
+.karsilama-baslik {
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  line-height: 1.05;
+}
+
+.karsilama-yazi {
+  max-width: 46ch;
+  margin: 14px 0 24px;
+  font-size: 1.1rem;
+  color: var(--kul);
+}
+
+.karsilama .basarili,
+.karsilama .hata {
+  margin-top: 28px;
+}
+
+/* Bağlantıyı düğme gibi gösterir */
+.dugme-bag {
+  display: inline-block;
+  padding: 0.6rem 1.3rem;
+  border: 1.5px solid var(--lobi);
+  border-radius: 6px;
+  color: var(--lobi);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dugme-bag:hover {
+  background: #e3dccb;
+  color: var(--lobi);
+}
+
+.dugme-bag.ana {
+  background: var(--lobi);
+  color: #f3eedf;
+}
+
+.dugme-bag.ana:hover {
+  background: var(--lobi-2);
+}
+
+.karsilama-pano .anahtarlik,
+.karsilama-pano .bos-iz {
+  min-height: 72px;
+}
+
+/* Rezervasyonlarım: konaklama fişleri */
+.fisler {
+  display: grid;
+  gap: 12px;
+}
+
+.fis {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 16px 20px;
+  background: var(--kart);
+  border: 1px solid var(--cizgi);
+  border-radius: 10px;
+}
+
+.fis .etiket {
+  margin-top: 6px;
+}
+
+.fis-oda {
+  display: grid;
+  padding-right: 16px;
+  border-right: 1.5px dashed var(--cizgi-koyu);
+}
+
+.fis-oda .buyuk {
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.gecmis-fis {
+  opacity: 0.7;
+}
+
+@media (max-width: 860px) {
+  .karsilama {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .fis {
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .fis > :last-child {
+    grid-column: 1 / -1;
   }
 }

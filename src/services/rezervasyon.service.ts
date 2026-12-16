@@ -101,7 +101,11 @@ const rezervasyonlarim = async (kullaniciId: number) => {
   return await prisma.rezervasyon.findMany({
     where: { misafir_id: misafirId },
     orderBy: { giris_tarihi: "desc" },
-    include: { oda: { select: { oda_numarasi: true, oda_tipi: { select: { ad: true } } } } },
+    include: {
+      oda: { select: { oda_numarasi: true, oda_tipi: { select: { ad: true } } } },
+      // Check-in yapılmış ama çıkışı yapılmamış rezervasyon arayüzde "Otelde" görünür
+      konaklamalar: { select: { gerceklesen_giris: true, gerceklesen_cikis: true } },
+    },
   });
 };
 
