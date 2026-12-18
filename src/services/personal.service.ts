@@ -2,11 +2,18 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-const personelleriGetir = async()=>{
-    return await prisma.personel.findMany();
-}
+const hataOlustur = (mesaj: string, statusCode: number) => {
+    const err: any = new Error(mesaj);
+    err.statusCode = statusCode;
+    err.status = statusCode;
+    return err;
+};
 
-const personelEkle = async(dataset: any)=>{
+const personelleriGetir = async () => {
+    return await prisma.personel.findMany();
+};
+
+const personelEkle = async (dataset: any) => {
     return await prisma.personel.create({
         data: {
             ad: dataset.ad,
@@ -15,29 +22,37 @@ const personelEkle = async(dataset: any)=>{
             ise_giris_tarihi: new Date()
         }
     });
-}
+};
 
-const personelGuncelle = async(id:number, dataset: { ad?: string; soyad?: string; gorev?: string }) => {
-    const currentPersonal = await prisma.personel.findUnique({where: {id}});
+const personelGuncelle = async (id: number, dataset: { ad?: string; soyad?: string; gorev?: string }) => {
+    const currentPersonal = await prisma.personel.findUnique({ where: { id } });
     if (!currentPersonal) {
-        throw new Error("Personel Bulunamadı.");
+        throw hataOlustur("Personel bulunamadı.", 404);
     }
 
     return await prisma.personel.update({
-        where: {id},
+        where: { id },
         data: dataset
     });
-}
+};
 
-const personelSil = async(id:number) =>{
-    const currentPersonel = await prisma.personel.findUnique({where: {id}});
+const personelSil = async (id: number) => {
+    const currentPersonel = await prisma.personel.findUnique({ where: { id } });
     if (!currentPersonel) {
-        throw new Error("Personel Bulunamadı");
+        throw hataOlustur("Personel bulunamadı.", 404);
     }
 
-    return await prisma.personel.delete({
-        where: {id}
-    });
-}
+    try {
+        return await prisma.personel.delete({ where: { id } });
+    } catch (error: any) {
+        if (error?.code === 'P2003') {
+            throw hataOlustur(
+                "Bu personel bir kullanıcı hesabına veya temizlik kaydına bağlı olduğu için silinemez.",
+                409
+            );
+        }
+        throw error;
+    }
+};
 
-export {personelleriGetir, personelEkle, personelGuncelle, personelSil};
+export { personelleriGetir, personelEkle, personelGuncelle, personelSil };
