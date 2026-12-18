@@ -191,7 +191,7 @@ function OdaBolumu({ odaTipleri }: { odaTipleri: OdaTipi[] }) {
                       <button type="button" onClick={() => duzenle(o)}>
                         Düzenle
                       </button>
-                      <button type="button" onClick={() => sil(o)}>
+                      <button type="button" className="btn-tehlike" onClick={() => sil(o)}>
                         Sil
                       </button>
                     </div>

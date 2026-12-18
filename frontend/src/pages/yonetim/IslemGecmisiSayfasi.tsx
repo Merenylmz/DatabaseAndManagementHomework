@@ -108,7 +108,7 @@ function IslemGecmisiSayfasi() {
     <main className="sayfa">
       <div className="log-baslik">
         <div>
-          <h1>İşlem Geçmişi</h1>
+          <h1>İşlem geçmişi</h1>
           <p className="soluk" style={{ margin: '0.2rem 0 0' }}>
             Sistemde gerçekleşen son 100 veritabanı işlemi ({goruntulenenLoglar.length} kayıt)
           </p>

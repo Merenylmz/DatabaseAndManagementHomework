@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import api, { hataMesaji } from '../../api/istemci'
 
 // Arama sonucundaki satırdan formun ihtiyaç duyduğu alanlar
@@ -7,6 +7,7 @@ type SecilenOda = {
   oda_id: number
   oda_numarasi: string
   oda_tipi: string
+  kat: number
   kapasite: number
   temel_fiyat: string
 }
@@ -30,6 +31,13 @@ function RezervasyonFormu({ oda, giris, cikis, sonuc, vazgec }: Props) {
   const [gonderiliyor, setGonderiliyor] = useState(false)
 
   const geceSayisi = Math.round((Date.parse(cikis) - Date.parse(giris)) / GUN)
+  const tahminiToplam = geceSayisi * Number(oda.temel_fiyat)
+
+  // Dar ekranda kart panonun üstünde kalır, seçilen oda görünsün diye forma kaydırılır
+  const kutu = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    kutu.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [])
 
   const onayla = async (e: FormEvent) => {
     e.preventDefault()
@@ -56,19 +64,37 @@ function RezervasyonFormu({ oda, giris, cikis, sonuc, vazgec }: Props) {
   }
 
   return (
-    <form className="rezervasyon-kutu" onSubmit={onayla}>
-      <h2>Rezervasyonu onaylayın</h2>
-      <p>
-        <b>Oda {oda.oda_numarasi}</b> · {oda.oda_tipi} · {tarihYaz(giris)} – {tarihYaz(cikis)} · {geceSayisi} gece
-      </p>
-      <p>
-        Gecelik temel fiyat: {Number(oda.temel_fiyat).toLocaleString('tr-TR')} ₺
-        <br />
-        <small className="soluk">Kesin tutar, sezon fiyatına göre çıkışta hesaplanır.</small>
-      </p>
+    <form className="secim" onSubmit={onayla} ref={kutu}>
+      <div className="secim-oda">
+        <span className="buyuk">{oda.oda_numarasi}</span>
+        <span className="soluk">
+          {oda.oda_tipi}, {oda.kapasite} kişilik, {oda.kat}. kat
+        </span>
+      </div>
 
-      <label>
-        Kişi sayısı
+      <div className="satirlar">
+        <div className="satir">
+          <span>
+            {tarihYaz(giris)} – {tarihYaz(cikis)}
+          </span>
+          <span className="dolgu" />
+          <span className="tutar">{geceSayisi} gece</span>
+        </div>
+        <div className="satir">
+          <span>Gecelik temel fiyat</span>
+          <span className="dolgu" />
+          <span className="tutar">{Number(oda.temel_fiyat).toLocaleString('tr-TR')} ₺</span>
+        </div>
+        <div className="satir toplam">
+          <span>Tahmini toplam</span>
+          <span className="dolgu" />
+          <span className="tutar">{tahminiToplam.toLocaleString('tr-TR')} ₺</span>
+        </div>
+      </div>
+      <p className="soluk kucuk">Kesin tutar, her gecenin sezon fiyatına göre çıkışta hesaplanır.</p>
+
+      <label className="alan">
+        <span>Kişi sayısı (en fazla {oda.kapasite})</span>
         <input
           type="number"
           min={1}
@@ -83,10 +109,10 @@ function RezervasyonFormu({ oda, giris, cikis, sonuc, vazgec }: Props) {
 
       <div className="dugmeler">
         <button type="submit" className="ana-dugme" disabled={gonderiliyor}>
-          {gonderiliyor ? 'Gönderiliyor...' : 'Onayla'}
+          {gonderiliyor ? 'Gönderiliyor...' : 'Bu odayı ayır'}
         </button>
-        <button type="button" onClick={vazgec} disabled={gonderiliyor}>
-          Vazgeç
+        <button type="button" className="metin-dugme" onClick={vazgec} disabled={gonderiliyor}>
+          Anahtarı geri as
         </button>
       </div>
     </form>

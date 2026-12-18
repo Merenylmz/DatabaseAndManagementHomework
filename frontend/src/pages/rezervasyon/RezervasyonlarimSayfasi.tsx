@@ -13,6 +13,7 @@ type Rezervasyon = {
   kisi_sayisi: number
   durum: Durum
   oda: OdaBilgisi
+  konaklamalar: { gerceklesen_giris: string; gerceklesen_cikis: string | null }[]
 }
 
 // Decimal sütunlar (fiyat, tutar) JSON'da yazı olarak gelir
@@ -39,10 +40,20 @@ const gunYaz = (tarih: string) => new Date(`${tarih.slice(0, 10)}T00:00`).toLoca
 
 const anYaz = (tarih: string) => new Date(tarih).toLocaleDateString('tr-TR')
 
+const GUN = 24 * 60 * 60 * 1000
+const geceSayisi = (r: Rezervasyon) =>
+  Math.round((Date.parse(r.cikis_tarihi.slice(0, 10)) - Date.parse(r.giris_tarihi.slice(0, 10))) / GUN)
+
 const paraYaz = (tutar: number) => `${tutar.toLocaleString('tr-TR')} ₺`
 
+// Check-in yapılmış, henüz çıkış yapılmamış: misafir şu an otelde
+const otelde = (r: Rezervasyon) => r.durum === 'onayli' && r.konaklamalar.some((k) => !k.gerceklesen_cikis)
+
+// Check-in yapılmış rezervasyonu backend de iptal ettirmez
 const iptalEdilebilir = (r: Rezervasyon) =>
-  (r.durum === 'beklemede' || r.durum === 'onayli') && r.giris_tarihi.slice(0, 10) >= bugun()
+  (r.durum === 'beklemede' || r.durum === 'onayli') &&
+  r.konaklamalar.length === 0 &&
+  r.giris_tarihi.slice(0, 10) >= bugun()
 
 // İki liste aynı anda istenir, biri hata verirse ikisi de gösterilmez
 const listeleriGetir = async () => {
@@ -111,41 +122,41 @@ function RezervasyonlarimSayfasi() {
           Henüz rezervasyonunuz yok. <Link to="/arama">Oda arayın</Link>.
         </p>
       ) : (
-        <div className="tablo-kutu">
-          <table className="tablo">
-            <thead>
-              <tr>
-                <th>Oda no</th>
-                <th>Oda tipi</th>
-                <th>Giriş</th>
-                <th>Çıkış</th>
-                <th>Kişi</th>
-                <th>Durum</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rezervasyonlar.map((r) => (
-                <tr key={r.id}>
-                  <td>{r.oda.oda_numarasi}</td>
-                  <td>{r.oda.oda_tipi.ad}</td>
-                  <td>{gunYaz(r.giris_tarihi)}</td>
-                  <td>{gunYaz(r.cikis_tarihi)}</td>
-                  <td>{r.kisi_sayisi}</td>
-                  <td>
-                    <span className={`etiket etiket-${r.durum}`}>{durumYazisi[r.durum]}</span>
-                  </td>
-                  <td>
-                    {iptalEdilebilir(r) && (
-                      <button type="button" onClick={() => iptalEt(r)} disabled={iptalEdilen !== null}>
-                        {iptalEdilen === r.id ? 'İptal ediliyor...' : 'İptal et'}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        // Her rezervasyon bir konaklama fişi gibi: solda oda numarası, ortada tarihler, sağda işlem
+        <div className="fisler">
+          {rezervasyonlar.map((r) => (
+            <article key={r.id} className={`fis${r.durum === 'iptal' || r.durum === 'tamamlandi' ? ' gecmis-fis' : ''}`}>
+              <div className="fis-oda">
+                <span className="buyuk">{r.oda.oda_numarasi}</span>
+                <span className="soluk kucuk">{r.oda.oda_tipi.ad}</span>
+              </div>
+              <div>
+                <b>
+                  {gunYaz(r.giris_tarihi)} – {gunYaz(r.cikis_tarihi)}
+                </b>
+                <div className="soluk kucuk">
+                  {geceSayisi(r)} gece, {r.kisi_sayisi} kişi, rezervasyon #{r.id}
+                </div>
+                {otelde(r) ? (
+                  <span className="etiket etiket-otelde">Otelde</span>
+                ) : (
+                  <span className={`etiket etiket-${r.durum}`}>{durumYazisi[r.durum]}</span>
+                )}
+              </div>
+              <div>
+                {iptalEdilebilir(r) && (
+                  <button
+                    type="button"
+                    className="btn-tehlike"
+                    onClick={() => iptalEt(r)}
+                    disabled={iptalEdilen !== null}
+                  >
+                    {iptalEdilen === r.id ? 'İptal ediliyor...' : 'İptal et'}
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
       )}
 

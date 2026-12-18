@@ -92,7 +92,7 @@ function EkHizmetYonetimiSayfasi() {
     <main className="sayfa">
       <div className="yonetim-baslik">
         <div>
-          <h1>Ek Hizmet Yönetimi</h1>
+          <h1>Ek hizmet yönetimi</h1>
           <p className="soluk" style={{ margin: '0.2rem 0 0' }}>
             Otelde sunulan ek hizmetleri ve ücretlerini yönetin
           </p>
@@ -103,7 +103,7 @@ function EkHizmetYonetimiSayfasi() {
       </div>
 
       <section className="yonetim-kart">
-        <h2>{duzenlenenId !== null ? `Ek Hizmet Düzenle (#${duzenlenenId})` : 'Yeni Ek Hizmet Ekle'}</h2>
+        <h2>{duzenlenenId !== null ? `Ek hizmeti düzenle (#${duzenlenenId})` : 'Yeni ek hizmet ekle'}</h2>
         <form className="yonetim-form" onSubmit={kaydet}>
           <div className="yonetim-alan">
             <label htmlFor="hizmetAd">Hizmet Adı</label>
@@ -149,7 +149,7 @@ function EkHizmetYonetimiSayfasi() {
       </section>
 
       <section className="yonetim-kart">
-        <h2>Mevcut Ek Hizmetler</h2>
+        <h2>Mevcut ek hizmetler</h2>
         {yukleniyor ? (
           <p className="soluk">Yükleniyor...</p>
         ) : hizmetler.length === 0 ? (

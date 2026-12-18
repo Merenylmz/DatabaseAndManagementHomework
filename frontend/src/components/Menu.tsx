@@ -1,6 +1,7 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import type { Rol } from '../oturum/oturum'
 import { useOturum } from '../oturum/useOturum'
+import Logo from './Logo'
 
 type Baglanti = { adres: string; yazi: string }
 
@@ -15,15 +16,19 @@ const rolMenusu: Record<Rol, Baglanti[]> = {
     { adres: '/oda-durumu', yazi: 'Oda durumu' },
   ],
   yonetici: [
-    { adres: '/yonetim/odalar', yazi: 'Odalar' },
-    { adres: '/yonetim/sezon-fiyatlari', yazi: 'Sezon fiyatları' },
-    { adres: '/yonetim/ek-hizmetler', yazi: 'Ek hizmetler' },
-    { adres: '/yonetim/personel', yazi: 'Personel' },
-    { adres: '/yonetim/misafirler', yazi: 'Misafirler' },
+    // Odalar, sezon fiyatları, ek hizmetler, personel, misafirler: YonetimSekmeleri.tsx
+    { adres: '/yonetim/odalar', yazi: 'Yönetim' },
+    { adres: '/resepsiyon', yazi: 'Resepsiyon' },
     { adres: '/oda-durumu', yazi: 'Oda durumu' },
     { adres: '/rapor', yazi: 'Aylık rapor' },
     { adres: '/islem-gecmisi', yazi: 'İşlem geçmişi' },
   ],
+}
+
+const rolAdi: Record<Rol, string> = {
+  misafir: 'Misafir',
+  resepsiyon: 'Resepsiyon',
+  yonetici: 'Yönetici',
 }
 
 const misafirMenusu: Baglanti[] = [
@@ -34,6 +39,7 @@ const misafirMenusu: Baglanti[] = [
 function Menu() {
   const { kullanici, cikisYap } = useOturum()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const baglantilar = kullanici ? rolMenusu[kullanici.rol] : misafirMenusu
 
   const cikis = () => {
@@ -44,20 +50,31 @@ function Menu() {
   return (
     <header className="menu">
       <Link to="/" className="menu-logo">
-        Otel
+        <Logo />
+        Bordo Mavi Otel
       </Link>
       <nav className="menu-baglantilar">
         {baglantilar.map((b) => (
-          <NavLink key={b.adres} to={b.adres}>
+          <NavLink
+            key={b.adres}
+            to={b.adres}
+            // Yönetim bağlantısı bütün /yonetim sayfalarında seçili görünür
+            className={({ isActive }) =>
+              isActive || (b.yazi === 'Yönetim' && pathname.startsWith('/yonetim/')) ? 'active' : undefined
+            }
+          >
             {b.yazi}
           </NavLink>
         ))}
       </nav>
       {kullanici && (
         <div className="menu-kullanici">
-          <span>{kullanici.email}</span>
-          <button type="button" onClick={cikis}>
-            Çıkış
+          <span>
+            {kullanici.email}
+            {kullanici.rol !== 'misafir' && ` (${rolAdi[kullanici.rol]})`}
+          </span>
+          <button type="button" className="kucuk-dugme" onClick={cikis}>
+            Çıkış yap
           </button>
         </div>
       )}

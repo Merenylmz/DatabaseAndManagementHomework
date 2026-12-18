@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import api, { hataMesaji, type ApiCevap } from '../../api/istemci'
+import Pano from '../../components/Pano'
 import RezervasyonFormu from '../rezervasyon/RezervasyonFormu'
 
 type OdaTipi = { id: number; ad: string }
@@ -21,6 +22,11 @@ type Bildirim = { basarili: boolean; mesaj: string }
 
 // Tarih kutusu YYYY-AA-GG biçiminde değer ister. en-CA bu biçimi yerel saate göre verir.
 const bugun = () => new Date().toLocaleDateString('en-CA')
+
+const kisaTarih = (tarih: string) =>
+  new Date(`${tarih}T00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
+
+const fiyatYaz = (fiyat: string) => `${Number(fiyat).toLocaleString('tr-TR')} ₺`
 
 function AramaSayfasi() {
   const [odaTipleri, setOdaTipleri] = useState<OdaTipi[]>([])
@@ -80,95 +86,95 @@ function AramaSayfasi() {
     if (aranan) odalariGetir(aranan)
   }
 
+  const odaSec = (oda: BosOda) => {
+    setBildirim(null)
+    // Aynı anahtara tekrar tıklamak seçimi kaldırır
+    setSecilenOda(secilenOda?.oda_id === oda.oda_id ? null : oda)
+  }
+
   return (
     <main className="sayfa">
-      <h1>Oda ara</h1>
-      <p className="soluk">Konaklamak istediğiniz tarihleri seçin, o tarihlerde boş olan odaları listeleyelim.</p>
+      <div className="giris-duzen">
+        <section className="kayit-karti">
+          <h1>Anahtarını seç</h1>
+          <p className="soluk">Tarihleri gir. Panoda asılı duran her anahtar, o tarihlerde boş olan bir oda.</p>
 
-      <form className="arama-form" onSubmit={ara}>
-        <label>
-          Giriş tarihi
-          <input type="date" value={giris} min={bugun()} onChange={(e) => setGiris(e.target.value)} required />
-        </label>
-        <label>
-          Çıkış tarihi
-          <input type="date" value={cikis} min={giris || bugun()} onChange={(e) => setCikis(e.target.value)} required />
-        </label>
-        <label>
-          Oda tipi
-          <select value={odaTipiId} onChange={(e) => setOdaTipiId(e.target.value)}>
-            <option value="">Tümü</option>
-            {odaTipleri.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.ad}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" disabled={yukleniyor}>
-          {yukleniyor ? 'Aranıyor...' : 'Ara'}
-        </button>
-      </form>
+          <form className="kart-form" onSubmit={ara}>
+            <div className="izgara-2">
+              <label className="alan">
+                <span>Giriş</span>
+                <input type="date" value={giris} min={bugun()} onChange={(e) => setGiris(e.target.value)} required />
+              </label>
+              <label className="alan">
+                <span>Çıkış</span>
+                <input type="date" value={cikis} min={giris || bugun()} onChange={(e) => setCikis(e.target.value)} required />
+              </label>
+            </div>
+            <label className="alan">
+              <span>Oda tipi</span>
+              <select value={odaTipiId} onChange={(e) => setOdaTipiId(e.target.value)}>
+                <option value="">Tümü</option>
+                {odaTipleri.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.ad}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className="ana-dugme" disabled={yukleniyor}>
+              {yukleniyor ? 'Aranıyor...' : 'Boş odaları göster'}
+            </button>
+          </form>
 
-      {hata && <p className="hata">{hata}</p>}
+          {hata && <p className="hata">{hata}</p>}
 
-      {bildirim && (
-        <p className={bildirim.basarili ? 'basarili' : 'hata'}>
-          {bildirim.mesaj} {bildirim.basarili && <Link to="/rezervasyonlarim">Rezervasyonlarım</Link>}
-        </p>
-      )}
+          {bildirim && (
+            <p className={bildirim.basarili ? 'basarili' : 'hata'}>
+              {bildirim.mesaj} {bildirim.basarili && <Link to="/rezervasyonlarim">Rezervasyonlarım</Link>}
+            </p>
+          )}
 
-      {secilenOda && aranan && (
-        <RezervasyonFormu
-          key={secilenOda.oda_id}
-          oda={secilenOda}
-          giris={aranan.giris}
-          cikis={aranan.cikis}
-          sonuc={rezervasyonSonucu}
-          vazgec={() => setSecilenOda(null)}
-        />
-      )}
+          {secilenOda && aranan && (
+            <RezervasyonFormu
+              key={secilenOda.oda_id}
+              oda={secilenOda}
+              giris={aranan.giris}
+              cikis={aranan.cikis}
+              sonuc={rezervasyonSonucu}
+              vazgec={() => setSecilenOda(null)}
+            />
+          )}
+        </section>
 
-      {odalar && odalar.length === 0 && <p className="soluk">Bu tarihlerde boş oda yok.</p>}
-
-      {odalar && odalar.length > 0 && (
-        <div className="tablo-kutu">
-          <table className="tablo">
-            <thead>
-              <tr>
-                <th>Oda no</th>
-                <th>Kat</th>
-                <th>Oda tipi</th>
-                <th>Kapasite</th>
-                <th>Gecelik fiyat</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {odalar.map((oda) => (
-                <tr key={oda.oda_id}>
-                  <td>{oda.oda_numarasi}</td>
-                  <td>{oda.kat}</td>
-                  <td>{oda.oda_tipi}</td>
-                  <td>{oda.kapasite} kişi</td>
-                  <td>{Number(oda.temel_fiyat).toLocaleString('tr-TR')} ₺</td>
-                  <td>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setBildirim(null)
-                        setSecilenOda(oda)
-                      }}
-                    >
-                      Rezervasyon yap
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+        {odalar && odalar.length > 0 && aranan ? (
+          <Pano
+            // Her yeni aramada pano yeniden kurulur, anahtarlar yeniden sallanır
+            key={`${aranan.giris}-${aranan.cikis}-${aranan.odaTipiId}`}
+            odalar={odalar}
+            goster={(oda) => ({
+              asili: true,
+              alt: fiyatYaz(oda.temel_fiyat),
+              etiket: `Oda ${oda.oda_numarasi}, ${oda.oda_tipi}, ${oda.kapasite} kişilik, gecelik ${fiyatYaz(oda.temel_fiyat)}`,
+            })}
+            seciliId={secilenOda?.oda_id}
+            onSec={odaSec}
+            baslik={`${kisaTarih(aranan.giris)} – ${kisaTarih(aranan.cikis)}`}
+            aciklama={`${odalar.length} boş oda. Anahtarlıkların üstünde gecelik temel fiyat var.`}
+            lejant={['bos']}
+          />
+        ) : (
+          <section className="pano bos-pano">
+            <div className="pano-ust">
+              <h2>Anahtar panosu</h2>
+            </div>
+            <p>
+              {odalar && odalar.length === 0
+                ? 'Bu tarihlerde boş oda yok. Başka tarihler deneyin.'
+                : 'Tarihleri seçip "Boş odaları göster" düğmesine basın, boş odaların anahtarları burada asılı görünsün.'}
+            </p>
+          </section>
+        )}
+      </div>
     </main>
   )
 }

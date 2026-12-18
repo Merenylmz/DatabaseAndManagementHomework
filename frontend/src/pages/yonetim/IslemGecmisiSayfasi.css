@@ -9,7 +9,6 @@
 
 .log-baslik h1 {
   margin: 0;
-  font-size: 1.5rem;
 }
 
 .log-araclar {
@@ -21,12 +20,6 @@
 
 .log-arama,
 .log-filtre {
-  font: inherit;
-  padding: 0.45rem 0.7rem;
-  border: 1px solid var(--cizgi);
-  border-radius: 6px;
-  background: var(--yuzey);
-  color: var(--yazi);
 }
 
 .log-arama {
@@ -42,7 +35,7 @@
 .log-kart {
   background: var(--yuzey);
   border: 1px solid var(--cizgi);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 1.25rem;
 }
 
@@ -89,21 +82,21 @@
 }
 
 .log-etiket.ekle {
-  color: #166534;
-  background: #f0fdf4;
-  border-color: #bbf7d0;
+  color: var(--basari);
+  background: #e2ecdf;
+  border-color: #b9cfb8;
 }
 
 .log-etiket.guncelle {
-  color: #1d4ed8;
-  background: #eff6ff;
-  border-color: #bfdbfe;
+  color: var(--temizlik);
+  background: #e1e7ec;
+  border-color: #b7c6d4;
 }
 
 .log-etiket.sil {
-  color: #b91c1c;
-  background: #fef2f2;
-  border-color: #fecaca;
+  color: var(--bakim);
+  background: #f5e2da;
+  border-color: #e0b8a8;
 }
 
 .log-detay {
