@@ -1,142 +1,267 @@
 # Otel Rezervasyon Projesi
 
 🌐 **Dil / Language:** [Türkçe](#-proje-amacı) | [English](#-project-purpose)
+
+---
+
 ## 🎯 Proje Amacı
-Bu proje, Veritabanı ve Yönetimi dersi kapsamında geliştirilmiş bir arka yüz (backend) ve veritabanı modelleme çalışmasıdır. Projenin temel amacı; ilişkisel veritabanı mimarisini standartlara uygun biçimde tasarlamak, tablolar arası ilişkileri kurgulamak ve bu veri yapısını TypeScript tabanlı modern bir RESTful API aracılığıyla yönetilebilir hale getirmektir.
+
+Bu proje, Veritabanı ve Yönetimi dersi kapsamında geliştirilmiş tam kapsamlı bir otel rezervasyon uygulamasıdır. Projenin temel amacı; ilişkisel veritabanı mimarisini standartlara uygun biçimde tasarlamak, tablolar arası ilişkileri kurgulamak ve bu veri yapısını TypeScript tabanlı modern bir RESTful API aracılığıyla yönetilebilir hale getirmektir.
 
 Depo içerisinde yer alan şema ve dokümantasyonlar (`Tables.md`, `dbDiagram.svg`) aracılığıyla veri modeli görselleştirilmiş ve detaylandırılmıştır. Node.js ve Express.js altyapısı üzerine inşa edilen uygulama katmanı, veritabanı tasarımının iş kuralları ve veri operasyonlarıyla nasıl entegre edileceğini somutlaştırmaktadır.
 
 ## 🛠️ Kullanılan Teknolojiler
-* **Çalışma Zamanı (Runtime):** Node.js
-* **Programlama Dili:** TypeScript, PostgreSQL
-* **Web Framework:** Express.js
-* **Geliştirme Araçları:** ts-node, nodemon, JWT, bcrypt, Zod, Prisma CLI, nodemailer, React, Vite
-* **Veritabanı Tasarım ve Dokümantasyon:** dbDiagram (SVG ERD), DBeaver, PgAdmin, Prisma
 
-## 🚀 Kurulum ve Çalıştırma
+- **Çalışma Zamanı (Runtime):** Node.js
+- **Programlama Dili:** TypeScript, PostgreSQL
+- **Web Framework:** Express.js
+- **Frontend:** React, Vite
+- **Geliştirme Araçları:** ts-node, nodemon, JWT, bcrypt, Zod, Prisma CLI, nodemailer
+- **Konteynerizasyon & Sunucu:** Docker, Docker Compose, Nginx
+- **Veritabanı Tasarım ve Dokümantasyon:** dbDiagram (SVG ERD), DBeaver, PgAdmin, Prisma
 
-Projeyi yerel ortamınızda ayağa kaldırmak için aşağıdaki adımları sırasıyla uygulayabilirsiniz:
+---
 
-### Backend (Kök Dizin)
+## 🚀 Docker ile Kurulum ve Çalıştırma (Önerilen)
+
+Proje, Docker ve Docker Compose kullanılarak geliştirilmiştir. Bu sayede bilgisayarınızda ayrıca Node.js veya PostgreSQL kurulumuna ihtiyaç duymadan tüm sistemi çalıştırabilirsiniz.
+
+### Gereksinimler
+
+- Docker Desktop veya Docker Engine
+- Docker Compose (V2)
+
+### 1. Projeyi Klonlayın
+
 ```bash
-# 1. Depoyu klonlayın
 git clone https://github.com/Merenylmz/DatabaseAndManagementHomework.git
 
-# 2. Proje dizinine gidin
 cd DatabaseAndManagementHomework
-
-# 3. Gerekli bağımlılıkları yükleyin
-npm install
-
-# 4. Ortam değişkenlerini yapılandırın (.example.env dosyasından kopyalayın ve DATABASE_URL / JWT_SECRET değerlerini düzenleyin)
-cp .example.env .env
-
-# 5. Veritabanı şemasını, SQL nesnelerini (trigger, view, fonksiyon) ve örnek verileri yükleyin
-npx prisma generate
-npx prisma db push
-npm run db:sql
-npm run db:seed
-
-# 6. Geliştirme (development) modunda başlatın (http://localhost:3002)
-npm run dev
-
-# 7. Üretim (production) derlemesi almak ve çalıştırmak için:
-npm run build
-npm start
 ```
 
-### Frontend (`frontend/` Klasörü)
-Backend çalışır durumdayken yeni bir terminal açıp arayüzü başlatın:
+### 2. Tüm Servisleri Başlatın
+
+Aşağıdaki komut, gerekli Docker imajlarını oluşturur ve tüm servisleri arka planda başlatır.
+
 ```bash
-# 1. Frontend dizinine gidin
-cd frontend
-
-# 2. Bağımlılıkları yükleyin
-npm install
-
-# 3. Geliştirme sunucusunu başlatın (http://localhost:5173 — /api istekleri otomatik olarak 3002 portuna yönlendirilir)
-npm run dev
-
-# 4. Üretim derlemesi almak ve önizlemek için:
-npm run build
-npm run preview
+docker compose up --build -d
 ```
+
+### 3. Örnek (Seed) Verilerini Yükleyin
+
+Uygulama servisleri başlatıldıktan sonra örnek veritabanı kayıtlarını aşağıdaki komutla yükleyebilirsiniz.
+
+```bash
+docker compose exec backend npx prisma db seed
+```
+
+### 4. Uygulamaya Erişim
+
+Sistem başarıyla başlatıldıktan sonra aşağıdaki adreslerden servislere erişebilirsiniz:
+
+| Servis | Adres / Bağlantı |
+|---|---|
+| **Frontend (Arayüz)** | http://localhost:5173 |
+| **Backend API (Sağlık Kontrolü)** | http://localhost:3000/api/health |
+| **PostgreSQL Host** | localhost:5433 |
+| **Database** | otel_db |
+| **Username** | otel_user |
+| **Password** | otel_password |
+
+PostgreSQL veritabanına DBeaver veya PgAdmin gibi araçlar üzerinden de bağlanabilirsiniz.
+
+**DBeaver / PgAdmin bağlantı ayarları:**
+
+- Host: `localhost`
+- Port: `5433`
+- Database: `otel_db`
+- Username: `otel_user`
+- Password: `otel_password`
+
+### 5. Container Loglarını İzleme
+
+Backend servisinin canlı loglarını takip etmek için:
+
+```bash
+docker compose logs -f backend
+```
+
+Tüm servislerin loglarını görüntülemek için:
+
+```bash
+docker compose logs -f
+```
+
+### 6. Sistemi Durdurma
+
+Çalışan tüm servisleri durdurmak için:
+
+```bash
+docker compose down
+```
+
+Veritabanı verileriyle birlikte sistemi tamamen sıfırlamak için:
+
+```bash
+docker compose down -v
+```
+
+**Not:** `-v` parametresi Docker volume'larını da siler. Bu nedenle PostgreSQL içerisindeki kalıcı veriler silinir.
+
+---
 
 ## 📌 Ek Bilgiler ve Özellikler
-* **Veritabanı Modelleme Şeması:** Proje kök dizininde bulunan `dbDiagram.svg` ve `Tables.md` dosyaları, sistemde tanımlanan varlıkları (entities), birincil/yabancı anahtar (PK/FK) ilişkilerini ve tablo alan tiplerini ayrıntılı olarak belgeler.
-* **Modern Express & TypeScript Yapısı:** Proje, Express'in en güncel 5.x sürümü ve katı tip denetimi sağlayan TypeScript konfigürasyonu ile yapılandırılmıştır.
-* **Ortam Değişkenleri Yönetimi:** Güvenlik ve yapılandırma yönetimi için `.example.env` şablonu dahil edilmiştir.
 
-<small>Proje, .vscode klasörünü ve settings.json/ -->"prisma.pinToPrisma6": true ayarını gerektirebilir.</small>
-# Hotel Rezervation Project (English)
+- **Veritabanı Modelleme Şeması:** Proje kök dizininde bulunan `dbDiagram.svg` ve `Tables.md` dosyaları, sistemde tanımlanan varlıkları (entities), birincil/yabancı anahtar (PK/FK) ilişkilerini ve tablo alan tiplerini ayrıntılı olarak belgeler.
+
+- **Docker Altyapısı:** `Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf` ve `docker-compose.yml` dosyaları ile uygulamanın tüm servisleri konteynerler üzerinden çalıştırılmaktadır. Veritabanı şeması, SQL nesneleri (trigger, view, fonksiyon), backend ve frontend servisleri Docker altyapısıyla ayağa kaldırılır.
+
+- **Modern Express & TypeScript Yapısı:** Proje, Express 5.x sürümü ve katı tip denetimi sağlayan TypeScript konfigürasyonu ile yapılandırılmıştır.
+
+- **Ortam Değişkenleri Yönetimi:** Güvenlik ve yapılandırma yönetimi için `.example.env` şablonu projeye dahil edilmiştir.
+
+- **Veritabanı Yönetimi:** Prisma ORM kullanılarak veritabanı şeması ve veri modelleri yönetilmekte, PostgreSQL üzerinde özel SQL nesneleri desteklenmektedir.
+
+**Geliştirme Ortamı Notu:** Proje, VS Code kullanılırken `.vscode/settings.json` içerisinde aşağıdaki ayarı gerektirebilir:
+
+```json
+{
+  "prisma.pinToPrisma6": true
+}
+```
+
+---
+
+# Hotel Reservation Project (English)
 
 ## 🎯 Project Purpose
-This project is an academic and practical implementation developed for a Database and Management coursework. The primary goal is to architect a normalized relational database schema, define entity relationships, and provide a manageable interface for these data structures using a modern TypeScript-based REST API.
+
+This project is a comprehensive hotel reservation application developed as part of a Database and Management coursework. The primary goal is to architect a normalized relational database schema, define entity relationships, and provide a manageable interface for these data structures using a modern TypeScript-based REST API.
 
 The data models and relational schemas are documented and visualized through `Tables.md` and `dbDiagram.svg`. Built on top of Node.js and Express.js, the application layer demonstrates the integration between database design, business logic, and backend data operations.
 
 ## 🛠️ Technologies Used
-* **Runtime:** Node.js
-* **Programming Language:** TypeScript, PostgreSQL
-* **Web Framework:** Express.js
-* **Development Tooling:** ts-node, nodemon, JWT, bcrypt, Zod, Prisma CLI, nodemailer, React, Vite
-* **Database Design & Documentation:** dbDiagram (SVG ERD), DBeaver, PgAdmin, Prisma
 
-## 🚀 Installation and Usage
+- **Runtime:** Node.js
+- **Programming Language:** TypeScript, PostgreSQL
+- **Web Framework:** Express.js
+- **Frontend:** React, Vite
+- **Development Tooling:** ts-node, nodemon, JWT, bcrypt, Zod, Prisma CLI, nodemailer
+- **Containerization & Server:** Docker, Docker Compose, Nginx
+- **Database Design & Documentation:** dbDiagram (SVG ERD), DBeaver, PgAdmin, Prisma
 
-Follow these steps to set up and run the project locally:
+---
 
-### Backend (Root Directory)
+## 🚀 Installation and Usage with Docker (Recommended)
+
+The project is configured to run using Docker and Docker Compose. This allows you to run the entire application without installing Node.js or PostgreSQL directly on your machine.
+
+### Requirements
+
+- Docker Desktop or Docker Engine
+- Docker Compose (V2)
+
+### 1. Clone the Repository
+
 ```bash
-# 1. Clone the repository
 git clone https://github.com/Merenylmz/DatabaseAndManagementHomework.git
 
-# 2. Navigate to the project directory
 cd DatabaseAndManagementHomework
-
-# 3. Install dependencies
-npm install
-
-# 4. Configure environment variables (copy from .example.env and update DATABASE_URL / JWT_SECRET)
-cp .example.env .env
-
-# 5. Apply the database schema, SQL objects (triggers, views, functions), and seed data
-npx prisma generate
-npx prisma db push
-npm run db:sql
-npm run db:seed
-
-# 6. Run the application in development mode (http://localhost:3002)
-npm run dev
-
-# 7. Build and run in production mode:
-npm run build
-npm start
 ```
 
-### Frontend (`frontend/` Directory)
-With the backend running, open a new terminal and start the frontend:
+### 2. Build and Start All Services
+
+The following command builds the required Docker images and starts all application services in detached mode.
+
 ```bash
-# 1. Navigate to the frontend directory
-cd frontend
-
-# 2. Install dependencies
-npm install
-
-# 3. Start the development server (http://localhost:5173 — /api requests are automatically proxied to port 3002)
-npm run dev
-
-# 4. Build and preview in production mode:
-npm run build
-npm run preview
+docker compose up --build -d
 ```
+
+### 3. Seed the Database
+
+After the application services have started, populate the database with sample data using:
+
+```bash
+docker compose exec backend npx prisma db seed
+```
+
+### 4. Access the Application
+
+Once all services are running, the application and database can be accessed through the following addresses:
+
+| Service | Address / Connection |
+|---|---|
+| **Frontend** | http://localhost:5173 |
+| **Backend API (Health Check)** | http://localhost:3000/api/health |
+| **PostgreSQL Host** | localhost:5433 |
+| **Database** | otel_db |
+| **Username** | otel_user |
+| **Password** | otel_password |
+
+You can also connect to the PostgreSQL database using tools such as DBeaver or PgAdmin.
+
+**Database Connection Settings:**
+
+- Host: `localhost`
+- Port: `5433`
+- Database: `otel_db`
+- Username: `otel_user`
+- Password: `otel_password`
+
+### 5. View Container Logs
+
+To follow the backend container logs in real time:
+
+```bash
+docker compose logs -f backend
+```
+
+To view logs from all services:
+
+```bash
+docker compose logs -f
+```
+
+### 6. Stop the Application
+
+To stop all running services:
+
+```bash
+docker compose down
+```
+
+To completely reset the environment, including persistent database volumes:
+
+```bash
+docker compose down -v
+```
+
+**Note:** The `-v` flag removes Docker volumes, permanently deleting the persisted PostgreSQL data.
+
+---
 
 ## 📌 Additional Information & Features
-* **Database Architectural Design:** Includes `dbDiagram.svg` and `Tables.md` files at the root level, documenting entity attributes, primary/foreign key mappings, and table relations.
-* **Modern TypeScript & Express Stack:** Leverages the latest Express 5.x along with strong typing via TypeScript for reliable and maintainable code execution.
-* **Environment Configuration:** Pre-configured with `.example.env` for safe and reproducible environment setup.
 
-<small>The Project may require a .vscode folder and the setting in settings.json/ -->"prisma.pinToPrisma6": true</small>
+- **Database Architectural Design:** Includes `dbDiagram.svg` and `Tables.md` files at the root level, documenting entity attributes, primary/foreign key mappings, and table relationships.
 
-## Proje Veritabanı Tasarımı / Project Database Design
-![db](dbDiagram.svg)
+- **Docker Infrastructure:** The project uses `Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, and `docker-compose.yml` to run the entire application in containers. Database schema initialization, SQL objects (triggers, views, functions), backend, and frontend services are integrated into the Docker environment.
+
+- **Modern TypeScript & Express Stack:** Leverages Express 5.x along with strict TypeScript configuration for reliable and maintainable application development.
+
+- **Environment Configuration:** Includes an `.example.env` template for secure and reproducible environment configuration.
+
+- **Database Management:** Uses Prisma ORM to manage database schemas and data models, with support for custom PostgreSQL SQL objects.
+
+**Development Environment Note:** When using VS Code, the project may require the following setting in `.vscode/settings.json`:
+
+```json
+{
+  "prisma.pinToPrisma6": true
+}
+```
+
+---
+
+## 🗄️ Project Database Design / Proje Veritabanı Tasarımı
+
+![Database Diagram](dbDiagram.svg)
