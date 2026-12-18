@@ -1,9 +1,6 @@
-# Otel Rezervasyon Projesi 
+# Otel Rezervasyon Projesi
 
-🌍 **Dil / Language:** [Türkçe](#-proje-amacı) | [English](#-project-purpose)
-
----
-
+🌐 **Dil / Language:** [Türkçe](#-proje-amacı) | [English](#-project-purpose)
 ## 🎯 Proje Amacı
 Bu proje, Veritabanı ve Yönetimi dersi kapsamında geliştirilmiş bir arka yüz (backend) ve veritabanı modelleme çalışmasıdır. Projenin temel amacı; ilişkisel veritabanı mimarisini standartlara uygun biçimde tasarlamak, tablolar arası ilişkileri kurgulamak ve bu veri yapısını TypeScript tabanlı modern bir RESTful API aracılığıyla yönetilebilir hale getirmektir.
 
@@ -20,6 +17,7 @@ Depo içerisinde yer alan şema ve dokümantasyonlar (`Tables.md`, `dbDiagram.sv
 
 Projeyi yerel ortamınızda ayağa kaldırmak için aşağıdaki adımları sırasıyla uygulayabilirsiniz:
 
+### Backend (Kök Dizin)
 ```bash
 # 1. Depoyu klonlayın
 git clone https://github.com/Merenylmz/DatabaseAndManagementHomework.git
@@ -30,15 +28,38 @@ cd DatabaseAndManagementHomework
 # 3. Gerekli bağımlılıkları yükleyin
 npm install
 
-# 4. Ortam değişkenlerini yapılandırın (.example.env dosyasından kopyalayarak)
+# 4. Ortam değişkenlerini yapılandırın (.example.env dosyasından kopyalayın ve DATABASE_URL / JWT_SECRET değerlerini düzenleyin)
 cp .example.env .env
 
-# 5. Geliştirme (development) modunda başlatın
+# 5. Veritabanı şemasını, SQL nesnelerini (trigger, view, fonksiyon) ve örnek verileri yükleyin
+npx prisma generate
+npx prisma db push
+npm run db:sql
+npm run db:seed
+
+# 6. Geliştirme (development) modunda başlatın (http://localhost:3002)
 npm run dev
 
-# 6. Üretim (production) derlemesi almak ve çalıştırmak için:
+# 7. Üretim (production) derlemesi almak ve çalıştırmak için:
 npm run build
 npm start
+```
+
+### Frontend (`frontend/` Klasörü)
+Backend çalışır durumdayken yeni bir terminal açıp arayüzü başlatın:
+```bash
+# 1. Frontend dizinine gidin
+cd frontend
+
+# 2. Bağımlılıkları yükleyin
+npm install
+
+# 3. Geliştirme sunucusunu başlatın (http://localhost:5173 — /api istekleri otomatik olarak 3002 portuna yönlendirilir)
+npm run dev
+
+# 4. Üretim derlemesi almak ve önizlemek için:
+npm run build
+npm run preview
 ```
 
 ## 📌 Ek Bilgiler ve Özellikler
@@ -47,9 +68,6 @@ npm start
 * **Ortam Değişkenleri Yönetimi:** Güvenlik ve yapılandırma yönetimi için `.example.env` şablonu dahil edilmiştir.
 
 <small>Proje, .vscode klasörünü ve settings.json/ -->"prisma.pinToPrisma6": true ayarını gerektirebilir.</small>
-
----
-
 # Hotel Rezervation Project (English)
 
 ## 🎯 Project Purpose
@@ -68,6 +86,7 @@ The data models and relational schemas are documented and visualized through `Ta
 
 Follow these steps to set up and run the project locally:
 
+### Backend (Root Directory)
 ```bash
 # 1. Clone the repository
 git clone https://github.com/Merenylmz/DatabaseAndManagementHomework.git
@@ -78,15 +97,38 @@ cd DatabaseAndManagementHomework
 # 3. Install dependencies
 npm install
 
-# 4. Configure environment variables (copy from .example.env)
+# 4. Configure environment variables (copy from .example.env and update DATABASE_URL / JWT_SECRET)
 cp .example.env .env
 
-# 5. Run the application in development mode
+# 5. Apply the database schema, SQL objects (triggers, views, functions), and seed data
+npx prisma generate
+npx prisma db push
+npm run db:sql
+npm run db:seed
+
+# 6. Run the application in development mode (http://localhost:3002)
 npm run dev
 
-# 6. Build and run in production mode:
+# 7. Build and run in production mode:
 npm run build
 npm start
+```
+
+### Frontend (`frontend/` Directory)
+With the backend running, open a new terminal and start the frontend:
+```bash
+# 1. Navigate to the frontend directory
+cd frontend
+
+# 2. Install dependencies
+npm install
+
+# 3. Start the development server (http://localhost:5173 — /api requests are automatically proxied to port 3002)
+npm run dev
+
+# 4. Build and preview in production mode:
+npm run build
+npm run preview
 ```
 
 ## 📌 Additional Information & Features
