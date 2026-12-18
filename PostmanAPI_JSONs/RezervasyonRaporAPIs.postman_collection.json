@@ -181,7 +181,48 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"oda_id\": 1,\n  \"giris_tarihi\": \"2027-01-10\",\n  \"cikis_tarihi\": \"2027-01-13\",\n  \"kisi_sayisi\": 2\n}",
+              "raw": "{\n  \"oda_id\": 1,\n  \"giris_tarihi\": \"2027-01-10\",\n  \"cikis_tarihi\": \"2027-01-13\",\n  \"kisi_sayisi\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rezervasyon oluştur (çakışan tarih, 409 beklenir)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Önce \"Rezervasyon oluştur\" çalıştırılmalı. Aynı oda için 11-14 Ocak, 10-13 Ocak ile çakışır ve Trigger 1 reddeder.",
+                  "pm.test(\"Çakışan rezervasyon 409 ile reddedildi\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().message).to.eql(\"Oda bu tarihlerde dolu\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/rezervasyon",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rezervasyon"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oda_id\": 1,\n  \"giris_tarihi\": \"2027-01-11\",\n  \"cikis_tarihi\": \"2027-01-14\",\n  \"kisi_sayisi\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"

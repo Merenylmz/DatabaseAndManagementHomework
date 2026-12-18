@@ -8,6 +8,7 @@
     "start": "node ./dist/index.js",
     "dev": "nodemon ./src/index.ts",
     "db:sql": "ts-node sql/calistir.ts",
+    "db:tam": "ts-node sql/birlestir.ts",
     "db:seed": "ts-node prisma/seed/index.ts"
   },
   "keywords": [],
