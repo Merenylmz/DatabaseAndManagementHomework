@@ -10,7 +10,7 @@ Depo içerisinde yer alan şema ve dokümantasyonlar (`Tables.md`, `dbDiagram.sv
 * **Çalışma Zamanı (Runtime):** Node.js
 * **Programlama Dili:** TypeScript, PostgreSQL
 * **Web Framework:** Express.js
-* **Geliştirme Araçları:** Redis, ts-node, ts-node-dev, JWT, Prisma-cli, nodemailer, worker-threads
+* **Geliştirme Araçları:** ts-node, nodemon, JWT, bcrypt, Zod, Prisma CLI, nodemailer, React, Vite
 * **Veritabanı Tasarım ve Dokümantasyon:** dbDiagram (SVG ERD), DBeaver, PgAdmin, Prisma
 
 ## 🚀 Kurulum ve Çalıştırma
@@ -79,7 +79,7 @@ The data models and relational schemas are documented and visualized through `Ta
 * **Runtime:** Node.js
 * **Programming Language:** TypeScript, PostgreSQL
 * **Web Framework:** Express.js
-* **Development Tooling:** Redis, ts-node, ts-node-dev, JWT, Prisma-cli, nodemailer, worker-threads
+* **Development Tooling:** ts-node, nodemon, JWT, bcrypt, Zod, Prisma CLI, nodemailer, React, Vite
 * **Database Design & Documentation:** dbDiagram (SVG ERD), DBeaver, PgAdmin, Prisma
 
 ## 🚀 Installation and Usage

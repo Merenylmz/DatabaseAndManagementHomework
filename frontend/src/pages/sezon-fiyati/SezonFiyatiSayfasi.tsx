@@ -131,8 +131,8 @@ function SezonFiyatiSayfasi() {
     <main className="sayfa">
       <h1>Sezon fiyatları</h1>
       <p className="soluk">
-        Çıkışta konaklama tutarı, kalınan her gecenin sezon fiyatıyla hesaplanır. Sezonu tanımlı olmayan geceler
-        tutara eklenmez, bu yüzden tarihler arasında boşluk bırakmayın.
+        Çıkışta her gece, o tarihin sezon fiyatıyla hesaplanır. Sezonu tanımlı olmayan gecelerde oda tipinin
+        temel fiyatı kullanılır.
       </p>
 
       <form className="arama-form" onSubmit={kaydet}>
