@@ -17,7 +17,7 @@
   "variable": [
     {
       "key": "url",
-      "value": "http://localhost:3000/api"
+      "value": "http://localhost:3002/api"
     },
     {
       "key": "token",

@@ -62,7 +62,7 @@ Sistem başarıyla başlatıldıktan sonra aşağıdaki adreslerden servislere e
 | Servis | Adres / Bağlantı |
 |---|---|
 | **Frontend (Arayüz)** | http://localhost:5173 |
-| **Backend API (Sağlık Kontrolü)** | http://localhost:3000/api/health |
+| **Backend API (Sağlık Kontrolü)** | http://localhost:3002/api/health |
 | **PostgreSQL Host** | localhost:5433 |
 | **Database** | otel_db |
 | **Username** | otel_user |
@@ -192,7 +192,7 @@ Once all services are running, the application and database can be accessed thro
 | Service | Address / Connection |
 |---|---|
 | **Frontend** | http://localhost:5173 |
-| **Backend API (Health Check)** | http://localhost:3000/api/health |
+| **Backend API (Health Check)** | http://localhost:3002/api/health |
 | **PostgreSQL Host** | localhost:5433 |
 | **Database** | otel_db |
 | **Username** | otel_user |
