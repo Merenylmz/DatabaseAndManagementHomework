@@ -22,7 +22,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/api/personel",
+          "raw": "http://localhost:3002/api/personel",
           "protocol": "http",
           "host": [
             "localhost"
@@ -61,7 +61,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/api/personel",
+          "raw": "http://localhost:3002/api/personel",
           "protocol": "http",
           "host": [
             "localhost"
@@ -100,7 +100,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/api/personel/:id",
+          "raw": "http://localhost:3002/api/personel/:id",
           "protocol": "http",
           "host": [
             "localhost"
@@ -136,7 +136,7 @@
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/api/personel/:id",
+          "raw": "http://localhost:3002/api/personel/:id",
           "protocol": "http",
           "host": [
             "localhost"

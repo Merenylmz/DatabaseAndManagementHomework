@@ -12,7 +12,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/api/ekhizmet",
+          "raw": "http://localhost:3002/api/ekhizmet",
           "protocol": "http",
           "host": [
             "localhost"
@@ -51,7 +51,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/api/ekhizmet",
+          "raw": "http://localhost:3002/api/ekhizmet",
           "protocol": "http",
           "host": [
             "localhost"
@@ -90,7 +90,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/api/ekhizmet/:id",
+          "raw": "http://localhost:3002/api/ekhizmet/:id",
           "protocol": "http",
           "host": [
             "localhost"
@@ -127,7 +127,7 @@
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/api/ekhizmet/:id",
+          "raw": "http://localhost:3002/api/ekhizmet/:id",
           "protocol": "http",
           "host": [
             "localhost"

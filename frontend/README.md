@@ -8,8 +8,7 @@ React + Vite + TypeScript ile yazıldı.
 
 ```
 cd frontend
-npm install
-npm run dev
+docker compose up --build -d frontend
 ```
 
 Tarayıcıda http://localhost:5173 adresini açın.

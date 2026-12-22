@@ -12,7 +12,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/api/resepsiyon/bugunku-hareketler",
+          "raw": "http://localhost:3002/api/resepsiyon/bugunku-hareketler",
           "protocol": "http",
           "host": [
             "localhost"
@@ -42,7 +42,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/api/resepsiyon/check-in",
+          "raw": "http://localhost:3002/api/resepsiyon/check-in",
           "protocol": "http",
           "host": [
             "localhost"
@@ -72,7 +72,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/api/resepsiyon/ek-hizmet",
+          "raw": "http://localhost:3002/api/resepsiyon/ek-hizmet",
           "protocol": "http",
           "host": [
             "localhost"
@@ -102,7 +102,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/api/resepsiyon/temizlik",
+          "raw": "http://localhost:3002/api/resepsiyon/temizlik",
           "protocol": "http",
           "host": [
             "localhost"
@@ -132,7 +132,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/api/resepsiyon/check-out",
+          "raw": "http://localhost:3002/api/resepsiyon/check-out",
           "protocol": "http",
           "host": [
             "localhost"

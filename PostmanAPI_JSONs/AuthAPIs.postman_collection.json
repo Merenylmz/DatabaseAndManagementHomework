@@ -21,7 +21,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/api/auth/register",
+          "raw": "http://localhost:3002/api/auth/register",
           "protocol": "http",
           "host": [
             "localhost"
@@ -51,7 +51,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/api/auth/login",
+          "raw": "http://localhost:3002/api/auth/login",
           "protocol": "http",
           "host": [
             "localhost"

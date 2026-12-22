@@ -22,7 +22,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/api/misafir/profil",
+          "raw": "http://localhost:3002/api/misafir/profil",
           "protocol": "http",
           "host": [
             "localhost"
@@ -62,7 +62,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/api/misafir/profil",
+          "raw": "http://localhost:3002/api/misafir/profil",
           "protocol": "http",
           "host": [
             "localhost"
@@ -93,7 +93,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/api/misafir",
+          "raw": "http://localhost:3002/api/misafir",
           "protocol": "http",
           "host": [
             "localhost"
@@ -132,7 +132,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/api/misafir/:id",
+          "raw": "http://localhost:3002/api/misafir/:id",
           "protocol": "http",
           "host": [
             "localhost"
@@ -168,7 +168,7 @@
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/api/misafir/:id",
+          "raw": "http://localhost:3002/api/misafir/:id",
           "protocol": "http",
           "host": [
             "localhost"
