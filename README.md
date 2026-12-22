@@ -2,6 +2,8 @@
 
 🌐 **Dil / Language:** [Türkçe](#-proje-amacı) | [English](#-project-purpose)
 
+🌍 **Canlı sürüm / Live demo:** http://9.205.253.148 (sunucu kurulumu / server setup: [docs/SUNUCU_KURULUM.md](docs/SUNUCU_KURULUM.md))
+
 ---
 
 ## 🎯 Proje Amacı
