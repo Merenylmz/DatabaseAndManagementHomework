@@ -48,9 +48,9 @@ Projenin ağırlık noktası veritabanıdır. İş kurallarının önemli bir k�
 | Trigger | 3 | Çakışan rezervasyonu engeller, oda durumunu günceller, değişiklikleri loglar |
 | Prosedür (FUNCTION) | 3 | Boş odalar, konaklama tutarı, aylık rapor |
 | View | 2 | Bugünkü giriş/çıkışlar, oda durumu |
-| İndeks | 6 | Sık yapılan aramaları hızlandırır |
+| İndeks | 7 | Sık yapılan aramaları hızlandırır |
 
-Tüm veritabanı tek dosyadan kurulabilir: `sql/otel_tam.sql` (tablolar, kurallar, trigger'lar, prosedürler, view'lar ve indeksler tek transaction içinde).
+Tüm veritabanı tek dosyadan kurulabilir: `sql/otel_tam.sql` (tablolar, kurallar, trigger'lar, prosedürler, view'lar, indeksler ve örnek veri tek transaction içinde).
 
 ## 2. Teknoloji seçimi
 
@@ -58,6 +58,7 @@ Tüm veritabanı tek dosyadan kurulabilir: `sql/otel_tam.sql` (tablolar, kuralla
 
 - **Veritabanı: PostgreSQL.** Trigger, PL/pgSQL fonksiyonları, view, CHECK kısıtları ve `EXPLAIN ANALYZE` ile sorgu ölçümü ödevde istenen her şeyi karşılıyor.
 - **Backend: Node.js, Express ve TypeScript.** Node.js'i seçtik, çünkü ikimiz de JavaScript biliyorduk ve backend ile frontend'i aynı dille (TypeScript) yazabildik; Express ile REST API'yi az kodla kurduk, PostgreSQL'e de Prisma üzerinden güvenli şekilde bağlandık.
+- **Katmanlı mimari.** İstek sırayla Route, Controller, Service ve Repository katmanlarından geçer. Controller isteği karşılar, Service iş kurallarını uygular, veritabanına sadece Repository (`src/repositories/`) erişir. Entity'ler `prisma/schema.prisma` içindeki modellerdir.
 - **Prisma.** Tablolar Prisma şemasında tanımlandı ve migration'larla oluşturuldu. Trigger, prosedür ve view'lar Prisma'nın desteklemediği nesneler olduğu için `sql/` klasöründe düz SQL olarak yazıldı; backend bunları `src/utils/sqlCagir.ts` içindeki yardımcılarla (`$queryRaw`) çağırır.
 - **Frontend: React ve Vite.** Aylık rapor grafiği ek kütüphane kullanmadan, CSS ile çizen kendi bileşenimizle (`CubukGrafik.tsx`) yapıldı.
 - **Diğer:** JWT ile giriş ve rol kontrolü, bcrypt ile şifre saklama, Zod ile istek doğrulama, Nodemailer ile rezervasyon onay e-postası.
@@ -696,7 +697,7 @@ Birden fazla adımdan oluşan işlemlerde bir adım hata verirse önceki adımla
 
 ### 8.1 Check-out transaction'ı
 
-**Dosya:** `src/services/resepsiyon.service.ts` (`checkOutService`)
+**Dosya:** `src/services/resepsiyon.service.ts` (`checkOutService`), sorgular `src/repositories/` içinde
 
 Check-out şu adımları tek transaction içinde yapar:
 
@@ -708,22 +709,21 @@ Check-out şu adımları tek transaction içinde yapar:
 6. Odanın durumu `temizlikte` yapılır.
 
 ```ts
-return await prisma.$transaction(async (tx) => {
-    const accomodation = await tx.konaklama.findUnique({ where: { id: konaklamaId }, include: { rezervasyon: true } });
+return await transactionIcinde(async (tx) => {
+    const accomodation = await konaklamaRepository.rezervasyonuylaBul(konaklamaId, tx);
     if (!accomodation) throw new Error('Konaklama kaydı bulunamadı.');
     if (accomodation.gerceklesen_cikis !== null) throw new Error('Bu konaklama için zaten check-out yapılmış.');
 
-    const result = await tx.$queryRaw`SELECT fn_konaklama_toplam_tutar(${konaklamaId}::int) AS toplam_tutar`;
-    const totalAmount = Number(result[0].toplam_tutar ?? 0);
+    const totalAmount = await konaklamaRepository.toplamTutar(konaklamaId, tx);   // Prosedür 2
 
-    await tx.konaklama.update({ where: { id: konaklamaId }, data: { gerceklesen_cikis: new Date() } });
-    await tx.odeme.create({ data: { konaklama_id: konaklamaId, tutar: totalAmount, odeme_turu: odemeTuru } });
-    await tx.rezervasyon.update({ where: { id: accomodation.rezervasyon_id }, data: { durum: 'tamamlandi' } });
-    await tx.oda.update({ where: { id: accomodation.rezervasyon.oda_id }, data: { durum: 'temizlikte' } });
+    await konaklamaRepository.cikisYap(konaklamaId, tx);
+    await odemeRepository.ekle({ konaklama_id: konaklamaId, tutar: totalAmount, odeme_turu: odemeTuru }, tx);
+    await rezervasyonRepository.durumGuncelle(accomodation.rezervasyon_id, 'tamamlandi', tx);
+    await odaRepository.durumGuncelle(accomodation.rezervasyon.oda_id, 'temizlikte', tx);
 });
 ```
 
-`prisma.$transaction` içindeki fonksiyon hata fırlatırsa Prisma veritabanına `ROLLBACK` gönderir; hata yoksa sonunda `COMMIT` yapar. (Kod okunabilirlik için kısaltıldı.)
+`transactionIcinde`, `prisma.$transaction`'ı çağırır. Her adıma aynı `tx` verildiği için hepsi tek transaction'dadır. İçindeki fonksiyon hata fırlatırsa Prisma veritabanına `ROLLBACK` gönderir; hata yoksa sonunda `COMMIT` yapar. (Kod okunabilirlik için kısaltıldı.)
 
 ### 8.2 ROLLBACK testi 1: SQL ile
 
@@ -791,7 +791,7 @@ Adım 2'de çıkış zamanı yazılmış ve Trigger 2 odayı "temizlikte" yapmı
 
 İndeks, kitabın sonundaki dizin gibidir. Dizin yoksa bir kelimeyi bulmak için kitabın her sayfasına bakmak gerekir (PostgreSQL'de buna **Seq Scan**, yani tam tarama denir). Dizin varsa doğrudan ilgili sayfaya gidilir (**Index Scan** veya **Bitmap Index Scan**).
 
-Projede sık aranan sütunlara 6 indeks eklendi (`sql/indeksler.sql`):
+Projede sık aranan sütunlara 7 indeks eklendi (`sql/indeksler.sql`):
 
 | İndeks | Sütunlar | Kullanan sorgu |
 |---|---|---|
@@ -801,6 +801,9 @@ Projede sık aranan sütunlara 6 indeks eklendi (`sql/indeksler.sql`):
 | `idx_rezervasyon_misafir` | rezervasyon (misafir_id) | Misafirin "Rezervasyonlarım" sayfası |
 | `idx_temizlik_oda_tarih` | temizlik_kaydi (oda_id, temizlik_tarihi) | View 2 her odanın son temizliği |
 | `idx_odeme_tarih` | odeme (tarih) | Prosedür 3 aylık gelir |
+| `idx_misafir_e_posta` | misafir (e_posta) | Misafiri e-postasıyla bulma |
+
+Oda numarası (`oda.oda_numarasi`) ve giriş e-postası (`kullanici.kullanici_adi`) için ayrıca indeks yazılmadı, çünkü bu sütunlar `UNIQUE` ve PostgreSQL `UNIQUE` sütunlara kendiliğinden indeks oluşturur.
 
 Ölçümler en çok büyüyen ve en sık aranan tablo olan `rezervasyon` üzerinde yapıldı. Temizlik ve ödeme tabloları örnek veride 50 satır civarında olduğu için ölçülmedi; bu büyüklükte PostgreSQL zaten tam taramayı seçer.
 
@@ -871,7 +874,18 @@ Tarih: 7 Aralık 2026. 100.200 satırlık tabloya 2.000 yeni rezervasyon tek kom
 
 İndeks olmadan ekleme yaklaşık **137 kat** yavaşladı. İndekssiz durumda trigger her kayıt için 100.000 satırın hepsini okuyor, yani 2.000 kayıt için 200 milyon satır okunuyor. İndeksle her kontrol sadece o odanın ilgili tarihlerine bakıyor.
 
-### 5. İndekslerin maliyeti
+### 5. Ölçüm: misafiri e-postasıyla bulma
+
+Tarih: 23 Aralık 2026. `misafir` tablosuna 100.000 geçici kayıt eklendi ve tek bir e-posta arandı (`sql/test_indeks_eposta.sql`). Ölçüm 5 kez yapıldı, her seferinde kayıtlar `ROLLBACK` ile geri alındı ve tablo `VACUUM FULL` ile temizlendi.
+
+| Durum | Plan | Süre (5 ölçümün ortancası) |
+|---|---|---|
+| İndeksli | Index Scan (idx_misafir_e_posta) | 0.030 ms |
+| İndekssiz | Seq Scan | 5.809 ms |
+
+İndeks bu aramayı yaklaşık **190 kat** hızlandırdı. Aranan e-posta tek bir satırda olduğu için indeks doğrudan o satıra gidiyor, indekssiz durumda ise 100.000 satırın hepsi okunuyor.
+
+### 6. İndekslerin maliyeti
 
 İndeks bedava değildir: diskte yer kaplar ve her ekleme veya güncellemede indeksin de güncellenmesi gerekir. 100.200 satırda rezervasyon indekslerinin boyutları:
 
@@ -1049,7 +1063,7 @@ npm run dev                    # backend: http://localhost:3002
 cd frontend && npm install && npm run dev   # arayüz: http://localhost:5173
 ```
 
-Veritabanını tek dosyayla kurmak için: `psql -d otel_db -f sql/otel_tam.sql`
+Veritabanını örnek verisiyle birlikte tek dosyayla kurmak için (boş bir veritabanında, `db:seed` gerekmez): `psql -d otel_db -f sql/otel_tam.sql`
 
 Örnek hesaplar: yönetici `admin1@otel.com`, resepsiyon `personel1@otel.com` (şifre `personel123`).
 

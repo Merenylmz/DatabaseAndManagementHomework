@@ -1,4 +1,8 @@
-import prisma from "../config/dbPrisma";
+import * as rezervasyonRepository from "../repositories/rezervasyon.repository";
+import * as konaklamaRepository from "../repositories/konaklama.repository";
+import * as kullaniciRepository from "../repositories/kullanici.repository";
+import * as misafirRepository from "../repositories/misafir.repository";
+import * as odaRepository from "../repositories/oda.repository";
 import { RezervasyonEkle } from "../dtos/rezervasyon.dto";
 import { rezervasyonOnayMailiGonder } from "../utils/mail";
 
@@ -6,7 +10,7 @@ const hata = (mesaj: string, statusCode: number) => Object.assign(new Error(mesa
 
 // Token'da sadece kullanıcı id'si var, misafir id'sini kullanici tablosundan buluyoruz
 const kendiMisafirId = async (kullaniciId: number) => {
-  const kullanici = await prisma.kullanici.findUnique({ where: { id: kullaniciId } });
+  const kullanici = await kullaniciRepository.idIleBul(kullaniciId);
   if (!kullanici?.misafir_id) throw hata("Bu hesaba bağlı misafir kaydı yok", 400);
   return kullanici.misafir_id;
 };
@@ -16,7 +20,7 @@ const misafirIdBul = async (kullaniciId: number, rol: string, gelenMisafirId?: n
   if (rol === "misafir") return await kendiMisafirId(kullaniciId);
 
   if (!gelenMisafirId) throw hata("misafir_id gönderilmeli", 400);
-  const misafir = await prisma.misafir.findUnique({ where: { id: gelenMisafirId } });
+  const misafir = await misafirRepository.idIleBul(gelenMisafirId);
   if (!misafir) throw hata("Misafir bulunamadı", 404);
   return misafir.id;
 };
@@ -29,28 +33,23 @@ const rezervasyonOlustur = async (veri: RezervasyonEkle, kullaniciId: number, ro
 
   const misafirId = await misafirIdBul(kullaniciId, rol, veri.misafir_id);
 
-  const oda = await prisma.oda.findUnique({ where: { id: veri.oda_id }, include: { oda_tipi: true } });
+  const oda = await odaRepository.tipiyleBul(veri.oda_id);
   if (!oda) throw hata("Oda bulunamadı", 404);
   if (veri.kisi_sayisi > oda.oda_tipi.kapasite) {
     throw hata(`Bu oda en fazla ${oda.oda_tipi.kapasite} kişiliktir`, 400);
   }
 
   try {
-    const rezervasyon = await prisma.rezervasyon.create({
-      data: {
-        misafir_id: misafirId,
-        oda_id: veri.oda_id,
-        giris_tarihi: new Date(veri.giris_tarihi),
-        cikis_tarihi: new Date(veri.cikis_tarihi),
-        kisi_sayisi: veri.kisi_sayisi,
-        // Ayrı bir onay adımı yok, check-in sadece onaylı rezervasyonu kabul ediyor
-        durum: "onayli",
-      },
+    const rezervasyon = await rezervasyonRepository.ekle({
+      misafir_id: misafirId,
+      oda_id: veri.oda_id,
+      giris_tarihi: new Date(veri.giris_tarihi),
+      cikis_tarihi: new Date(veri.cikis_tarihi),
+      kisi_sayisi: veri.kisi_sayisi,
+      // Ayrı bir onay adımı yok, check-in sadece onaylı rezervasyonu kabul ediyor
+      durum: "onayli",
     });
-    const misafir = await prisma.misafir.findUnique({
-      where: { id: misafirId },
-      select: { ad: true, soyad: true, e_posta: true },
-    });
+    const misafir = await misafirRepository.idIleBul(misafirId);
     if (misafir?.e_posta) {
       void rezervasyonOnayMailiGonder({
         aliciEmail: misafir.e_posta,
@@ -78,10 +77,7 @@ const rezervasyonOlustur = async (veri: RezervasyonEkle, kullaniciId: number, ro
 const rezervasyonIptal = async (id: number, kullaniciId: number, rol: string) => {
   if (!Number.isInteger(id) || id <= 0) throw hata("Geçersiz id", 400);
 
-  const rezervasyon = await prisma.rezervasyon.findUnique({
-    where: { id },
-    include: { _count: { select: { konaklamalar: true } } },
-  });
+  const rezervasyon = await rezervasyonRepository.konaklamalariylaBul(id);
   if (!rezervasyon) throw hata("Rezervasyon bulunamadı", 404);
 
   // Misafir sadece kendi rezervasyonunu iptal edebilir
@@ -91,45 +87,20 @@ const rezervasyonIptal = async (id: number, kullaniciId: number, rol: string) =>
 
   if (rezervasyon.durum === "iptal") throw hata("Rezervasyon zaten iptal edilmiş", 409);
   if (rezervasyon.durum === "tamamlandi") throw hata("Tamamlanmış rezervasyon iptal edilemez", 409);
-  if (rezervasyon._count.konaklamalar > 0) throw hata("Check-in yapılmış rezervasyon iptal edilemez", 409);
+  if (rezervasyon.konaklamalar.length > 0) throw hata("Check-in yapılmış rezervasyon iptal edilemez", 409);
 
-  return await prisma.rezervasyon.update({ where: { id }, data: { durum: "iptal" } });
+  return await rezervasyonRepository.durumGuncelle(id, "iptal");
 };
 
 const rezervasyonlarim = async (kullaniciId: number) => {
   const misafirId = await kendiMisafirId(kullaniciId);
-  return await prisma.rezervasyon.findMany({
-    where: { misafir_id: misafirId },
-    orderBy: { giris_tarihi: "desc" },
-    include: {
-      oda: { select: { oda_numarasi: true, oda_tipi: { select: { ad: true } } } },
-      // Check-in yapılmış ama çıkışı yapılmamış rezervasyon arayüzde "Otelde" görünür
-      konaklamalar: { select: { gerceklesen_giris: true, gerceklesen_cikis: true } },
-    },
-  });
+  return await rezervasyonRepository.misafirinkileriGetir(misafirId);
 };
 
 // Çıkışı yapılmış konaklamalar, ödemeleri ve aldığı ek hizmetlerle birlikte
 const gecmisKonaklamalar = async (kullaniciId: number) => {
   const misafirId = await kendiMisafirId(kullaniciId);
-  return await prisma.konaklama.findMany({
-    where: { rezervasyon: { misafir_id: misafirId }, gerceklesen_cikis: { not: null } },
-    orderBy: { gerceklesen_giris: "desc" },
-    select: {
-      id: true,
-      gerceklesen_giris: true,
-      gerceklesen_cikis: true,
-      rezervasyon: {
-        select: {
-          id: true,
-          kisi_sayisi: true,
-          oda: { select: { oda_numarasi: true, oda_tipi: { select: { ad: true } } } },
-        },
-      },
-      konaklama_hizmeti: { select: { adet: true, ek_hizmet: { select: { ad: true, fiyat: true } } } },
-      odemeler: { select: { tutar: true, odeme_turu: true, tarih: true } },
-    },
-  });
+  return await konaklamaRepository.misafirinGecmisi(misafirId);
 };
 
 export { rezervasyonOlustur, rezervasyonIptal, rezervasyonlarim, gecmisKonaklamalar };
