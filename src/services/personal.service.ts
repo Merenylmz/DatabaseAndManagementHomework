@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import * as personelRepository from "../repositories/personel.repository";
 
 const hataOlustur = (mesaj: string, statusCode: number) => {
     const err: any = new Error(mesaj);
@@ -10,40 +8,35 @@ const hataOlustur = (mesaj: string, statusCode: number) => {
 };
 
 const personelleriGetir = async () => {
-    return await prisma.personel.findMany();
+    return await personelRepository.hepsiniGetir();
 };
 
 const personelEkle = async (dataset: any) => {
-    return await prisma.personel.create({
-        data: {
-            ad: dataset.ad,
-            soyad: dataset.soyad,
-            gorev: dataset.gorev,
-            ise_giris_tarihi: new Date()
-        }
+    return await personelRepository.ekle({
+        ad: dataset.ad,
+        soyad: dataset.soyad,
+        gorev: dataset.gorev,
+        ise_giris_tarihi: new Date()
     });
 };
 
 const personelGuncelle = async (id: number, dataset: { ad?: string; soyad?: string; gorev?: string }) => {
-    const currentPersonal = await prisma.personel.findUnique({ where: { id } });
+    const currentPersonal = await personelRepository.idIleBul(id);
     if (!currentPersonal) {
         throw hataOlustur("Personel bulunamadı.", 404);
     }
 
-    return await prisma.personel.update({
-        where: { id },
-        data: dataset
-    });
+    return await personelRepository.guncelle(id, dataset);
 };
 
 const personelSil = async (id: number) => {
-    const currentPersonel = await prisma.personel.findUnique({ where: { id } });
+    const currentPersonel = await personelRepository.idIleBul(id);
     if (!currentPersonel) {
         throw hataOlustur("Personel bulunamadı.", 404);
     }
 
     try {
-        return await prisma.personel.delete({ where: { id } });
+        return await personelRepository.sil(id);
     } catch (error: any) {
         if (error?.code === 'P2003') {
             throw hataOlustur(
