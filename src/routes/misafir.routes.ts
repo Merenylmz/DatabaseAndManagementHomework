@@ -7,7 +7,7 @@ import { validate } from '../middlewares/validate';
 const router = Router();
 
 router.get('/profil', tokenControl, roleControl(['misafir', 'yonetici']), kendiProfiliniGetir);
-router.put('/profil', tokenControl, roleControl(['misafir', 'yonetici']), kendiProfiliniGuncelle);
+router.put('/profil', tokenControl, roleControl(['misafir', 'yonetici']), validate(misafirGuncelleSchema), kendiProfiliniGuncelle);
 
 
 router.get('/', tokenControl, roleControl(['yonetici']), misafirleriListele);
