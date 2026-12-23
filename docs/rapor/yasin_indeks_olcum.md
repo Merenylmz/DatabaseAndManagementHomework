@@ -4,7 +4,7 @@
 
 İndeks, kitabın sonundaki dizin gibidir. Dizin yoksa bir kelimeyi bulmak için kitabın her sayfasına bakmak gerekir (PostgreSQL'de buna **Seq Scan**, yani tam tarama denir). Dizin varsa doğrudan ilgili sayfaya gidilir (**Index Scan** veya **Bitmap Index Scan**).
 
-Projede sık aranan sütunlara 6 indeks eklendi (`sql/indeksler.sql`):
+Projede sık aranan sütunlara 7 indeks eklendi (`sql/indeksler.sql`):
 
 | İndeks | Sütunlar | Kullanan sorgu |
 |---|---|---|
@@ -14,6 +14,9 @@ Projede sık aranan sütunlara 6 indeks eklendi (`sql/indeksler.sql`):
 | `idx_rezervasyon_misafir` | rezervasyon (misafir_id) | Misafirin "Rezervasyonlarım" sayfası |
 | `idx_temizlik_oda_tarih` | temizlik_kaydi (oda_id, temizlik_tarihi) | View 2 her odanın son temizliği |
 | `idx_odeme_tarih` | odeme (tarih) | Prosedür 3 aylık gelir |
+| `idx_misafir_e_posta` | misafir (e_posta) | Misafiri e-postasıyla bulma |
+
+Oda numarası (`oda.oda_numarasi`) ve giriş e-postası (`kullanici.kullanici_adi`) için ayrıca indeks yazılmadı, çünkü bu sütunlar `UNIQUE` ve PostgreSQL `UNIQUE` sütunlara kendiliğinden indeks oluşturur.
 
 Ölçümler en çok büyüyen ve en sık aranan tablo olan `rezervasyon` üzerinde yapıldı. Temizlik ve ödeme tabloları örnek veride 50 satır civarında olduğu için ölçülmedi; bu büyüklükte PostgreSQL zaten tam taramayı seçer.
 
@@ -84,7 +87,18 @@ Tarih: 7 Aralık 2026. 100.200 satırlık tabloya 2.000 yeni rezervasyon tek kom
 
 İndeks olmadan ekleme yaklaşık **137 kat** yavaşladı. İndekssiz durumda trigger her kayıt için 100.000 satırın hepsini okuyor, yani 2.000 kayıt için 200 milyon satır okunuyor. İndeksle her kontrol sadece o odanın ilgili tarihlerine bakıyor.
 
-## 5. İndekslerin maliyeti
+## 5. Ölçüm: misafiri e-postasıyla bulma
+
+Tarih: 23 Aralık 2026. `misafir` tablosuna 100.000 geçici kayıt eklendi ve tek bir e-posta arandı (`sql/test_indeks_eposta.sql`). Ölçüm 5 kez yapıldı, her seferinde kayıtlar `ROLLBACK` ile geri alındı ve tablo `VACUUM FULL` ile temizlendi.
+
+| Durum | Plan | Süre (5 ölçümün ortancası) |
+|---|---|---|
+| İndeksli | Index Scan (idx_misafir_e_posta) | 0.030 ms |
+| İndekssiz | Seq Scan | 5.809 ms |
+
+İndeks bu aramayı yaklaşık **190 kat** hızlandırdı. Aranan e-posta tek bir satırda olduğu için indeks doğrudan o satıra gidiyor, indekssiz durumda ise 100.000 satırın hepsi okunuyor.
+
+## 6. İndekslerin maliyeti
 
 İndeks bedava değildir: diskte yer kaplar ve her ekleme veya güncellemede indeksin de güncellenmesi gerekir. 100.200 satırda rezervasyon indekslerinin boyutları:
 

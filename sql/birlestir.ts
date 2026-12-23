@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 
-// Migration'ları ve sql/ klasöründeki dosyaları tek bir sql/otel_tam.sql dosyasında toplar.
+// Migration'ları, sql/ klasöründeki dosyaları ve örnek veriyi tek bir sql/otel_tam.sql dosyasında toplar.
 // Böylece boş bir veritabanı tek dosyayla kurulabilir.
 const sqlKlasoru = __dirname;
 const migrationKlasoru = path.join(__dirname, "..", "prisma", "migrations");
@@ -44,9 +44,14 @@ for (const dosya of sqlDosyalari) {
   parcalar.push("-- Kaynak: sql/" + dosya, icerik.trim(), "");
 }
 
+// Trigger'lardan sonra yüklenir: çakışma kontrolünden geçer ve islem_log'u trigger doldurur.
+parcalar.push("-- 3. BÖLÜM: ÖRNEK VERİ", "");
+const ornekVeri = fs.readFileSync(path.join(sqlKlasoru, "ornek_veri", "ornek_veri.sql"), "utf8");
+parcalar.push("-- Kaynak: sql/ornek_veri/ornek_veri.sql", ornekVeri.trim(), "");
+
 parcalar.push("COMMIT;", "");
 
 fs.writeFileSync(ciktiDosyasi, parcalar.join("\n"));
 console.log(
-  "sql/otel_tam.sql oluşturuldu: " + migrationlar.length + " migration, " + sqlDosyalari.length + " SQL dosyası."
+  "sql/otel_tam.sql oluşturuldu: " + migrationlar.length + " migration, " + sqlDosyalari.length + " SQL dosyası ve örnek veri."
 );

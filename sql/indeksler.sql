@@ -7,3 +7,6 @@ CREATE INDEX IF NOT EXISTS idx_rezervasyon_misafir ON rezervasyon (misafir_id);
 -- Temizlik ve odeme
 CREATE INDEX IF NOT EXISTS idx_temizlik_oda_tarih ON temizlik_kaydi (oda_id, temizlik_tarihi);
 CREATE INDEX IF NOT EXISTS idx_odeme_tarih ON odeme (tarih);
+
+-- Misafiri e-postasıyla bulma
+CREATE INDEX IF NOT EXISTS idx_misafir_e_posta ON misafir (e_posta);
