@@ -1,40 +1,31 @@
-import { KullaniciRol, PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-
-const prisma = new PrismaClient();
+import * as kullaniciRepository from "../repositories/kullanici.repository";
+import * as misafirRepository from "../repositories/misafir.repository";
+import { transactionIcinde } from "../repositories/ortak";
 
 
 const misafirKayitOlService = async(veri: any) =>{
     const hashedPassword = await bcrypt.hash(veri.sifre, 10);
 
-    const newAccount = await prisma.$transaction(async(tx)=>{
-        const user = await tx.kullanici.create({
-            data: {
-                kullanici_adi: veri.e_posta || veri.kullanici_adi,
-                sifre_hash: hashedPassword,
-                rol: "misafir",
-            },
-            select: {
-                id: true,
-                kullanici_adi: true,
-                rol: true,
-            },
-        });
+    const newAccount = await transactionIcinde(async(tx)=>{
+        const user = await kullaniciRepository.ekle({
+            kullanici_adi: veri.e_posta || veri.kullanici_adi,
+            sifre_hash: hashedPassword,
+            rol: "misafir",
+        }, tx);
 
-        const guest = await tx.misafir.create({
-            data:{
-                ad: veri.ad,
-                soyad: veri.soyad,
-                kimlik_no: veri.kimlik_no,
-                dogum_tarihi: veri.dogum_tarihi,
-                e_posta: veri.e_posta,
-                telefon: veri.telefon,
-                kullanici: {
-                    connect: {id: user.id}
-                }
+        const guest = await misafirRepository.ekle({
+            ad: veri.ad,
+            soyad: veri.soyad,
+            kimlik_no: veri.kimlik_no,
+            dogum_tarihi: veri.dogum_tarihi,
+            e_posta: veri.e_posta,
+            telefon: veri.telefon,
+            kullanici: {
+                connect: {id: user.id}
             }
-        });
+        }, tx);
         return {user, guest};
     });
 
@@ -42,11 +33,7 @@ const misafirKayitOlService = async(veri: any) =>{
 };
 
 const girisYapService = async(email: string, sifre: string) =>{
-    const user = await prisma.kullanici.findFirst({
-        where:{
-            kullanici_adi: email,
-        }   
-    });
+    const user = await kullaniciRepository.kullaniciAdiIleBul(email);
     if (!user) {
         throw new Error("Bu E-Posta Adresiyle uyumlu bir hesap bulunamadı.");
     }

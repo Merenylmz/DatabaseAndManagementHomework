@@ -1,6 +1,5 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import * as kullaniciRepository from "../repositories/kullanici.repository";
+import * as misafirRepository from "../repositories/misafir.repository";
 
 const hataOlustur = (mesaj: string, statusCode: number) => {
     const err: any = new Error(mesaj);
@@ -10,12 +9,12 @@ const hataOlustur = (mesaj: string, statusCode: number) => {
 };
 
 const tumMisafirListele = async () => {
-    return await prisma.misafir.findMany();
+    return await misafirRepository.hepsiniGetir();
 };
 
 const misafirSil = async (id: number) => {
     try {
-        return await prisma.misafir.delete({ where: { id } });
+        return await misafirRepository.sil(id);
     } catch (error: any) {
         if (error?.code === 'P2003') {
             throw hataOlustur(
@@ -31,11 +30,14 @@ const misafirSil = async (id: number) => {
 };
 
 const misafirGuncelle = async (id: number, dataset: any) => {
-    return await prisma.misafir.update({ where: { id }, data: dataset });
+    return await misafirRepository.guncelle(id, dataset);
 };
 
-const profilBulKullaniciId = async (kullanicisiId: number) => {
-    return await prisma.misafir.findFirst({ where: { id: kullanicisiId } });
+// Token'daki id kullanıcının id'sidir, misafir id'si kullanici tablosundan bulunur
+const profilBulKullaniciId = async (kullaniciId: number) => {
+    const kullanici = await kullaniciRepository.idIleBul(kullaniciId);
+    if (!kullanici?.misafir_id) return null;
+    return await misafirRepository.idIleBul(kullanici.misafir_id);
 };
 
 export { tumMisafirListele, misafirSil, misafirGuncelle, profilBulKullaniciId };
