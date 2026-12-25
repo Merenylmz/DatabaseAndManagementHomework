@@ -1,25 +1,10 @@
-import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import api from '../../api/istemci'
 import { rolAnaSayfasi } from '../../oturum/oturum'
 import { useOturum } from '../../oturum/useOturum'
 
-// Giriş yapmış kullanıcı kendi rolünün sayfasına gider, yapmamışsa karşılama ve bağlantı durumu görünür
+// Giriş yapmış kullanıcı kendi rolünün sayfasına gider, yapmamışsa karşılama ekranı görünür
 function AnaSayfa() {
   const { kullanici } = useOturum()
-  const [bagli, setBagli] = useState<boolean | null>(null)
-
-  useEffect(() => {
-    if (kullanici) return
-    api
-      .get('/health')
-      .then(() => {
-        setBagli(true)
-      })
-      .catch((hata) => {
-        setBagli(false)
-      })
-  }, [kullanici])
 
   if (kullanici) return <Navigate to={rolAnaSayfasi(kullanici.rol)} replace />
 
