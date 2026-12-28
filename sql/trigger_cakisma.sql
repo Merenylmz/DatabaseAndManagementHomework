@@ -1,5 +1,7 @@
 CREATE OR REPLACE FUNCTION rezervasyon_cakisma_kontrol() RETURNS trigger AS $$
 BEGIN
+    PERFORM 1 FROM oda WHERE id = NEW.oda_id FOR UPDATE;
+
     IF NEW.durum <> 'iptal' AND EXISTS (
         SELECT 1 FROM rezervasyon r
         WHERE r.oda_id = NEW.oda_id

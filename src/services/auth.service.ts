@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { JWT_SECRET } from '../config/jwt';
 import * as kullaniciRepository from "../repositories/kullanici.repository";
 import * as misafirRepository from "../repositories/misafir.repository";
 import { transactionIcinde } from "../repositories/ortak";
@@ -27,6 +28,11 @@ const misafirKayitOlService = async(veri: any) =>{
             }
         }, tx);
         return {user, guest};
+    }).catch((error: any) => {
+        if (error?.code === 'P2002') {
+            throw Object.assign(new Error('Bu e-posta ya da kimlik numarasıyla kayıtlı bir hesap zaten var.'), { statusCode: 409 });
+        }
+        throw error;
     });
 
     return newAccount;
@@ -44,7 +50,7 @@ const girisYapService = async(email: string, sifre: string) =>{
     }
 
     const token = jwt.sign({id: user.id, rol: user.rol, email: user.kullanici_adi}, 
-        process.env.JWT_SECRET || '>@!sup3rG1zl1AN4t_ar.', {expiresIn: '12h'});
+        JWT_SECRET, {expiresIn: '12h'});
     
 
     return {

@@ -113,7 +113,7 @@ model Personel {
 
 model Kullanici {
   id            Int          @id @default(autoincrement())
-  kullanici_adi String       @unique @db.VarChar(50) // email olarakta geçer
+  kullanici_adi String       @unique @db.VarChar(100) // email olarakta geçer
   sifre_hash    String       @db.VarChar(255)
   rol           KullaniciRol
   misafir_id    Int?         @unique
@@ -193,6 +193,7 @@ model Konaklama_Hizmeti {
   konaklama_id Int
   ek_hizmet_id Int
   adet Int
+  birim_fiyat Decimal @db.Decimal(10, 2)
   zaman DateTime @default(now()) @db.Timestamp()
   
   konaklama Konaklama @relation(fields: [konaklama_id], references: [id])

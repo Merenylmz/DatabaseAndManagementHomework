@@ -24,10 +24,9 @@ BEGIN
                               AND stay_date <= sf.bitis_tarihi
     WHERE k.id = p_konaklama_id;
 
-    SELECT COALESCE(SUM(eh.fiyat * kh.adet), 0)
+    SELECT COALESCE(SUM(kh.birim_fiyat * kh.adet), 0)
     INTO v_ek_hizmet_tutari
     FROM konaklama_hizmeti kh
-    JOIN ek_hizmet eh ON kh.ek_hizmet_id = eh.id
     WHERE kh.konaklama_id = p_konaklama_id;
 
     v_toplam := v_oda_tutari + v_ek_hizmet_tutari;

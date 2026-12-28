@@ -1,5 +1,6 @@
 import * as kullaniciRepository from "../repositories/kullanici.repository";
 import * as misafirRepository from "../repositories/misafir.repository";
+import { transactionIcinde } from "../repositories/ortak";
 
 const hataOlustur = (mesaj: string, statusCode: number) => {
     const err: any = new Error(mesaj);
@@ -14,11 +15,14 @@ const tumMisafirListele = async () => {
 
 const misafirSil = async (id: number) => {
     try {
-        return await misafirRepository.sil(id);
+        return await transactionIcinde(async (tx) => {
+            await kullaniciRepository.misafirinkiniSil(id, tx);
+            return await misafirRepository.sil(id, tx);
+        });
     } catch (error: any) {
         if (error?.code === 'P2003') {
             throw hataOlustur(
-                'Bu misafire ait rezervasyon veya kullanıcı kaydı bulunduğu için silinemez.',
+                'Bu misafire ait rezervasyon bulunduğu için silinemez.',
                 409
             );
         }
@@ -30,7 +34,21 @@ const misafirSil = async (id: number) => {
 };
 
 const misafirGuncelle = async (id: number, dataset: any) => {
-    return await misafirRepository.guncelle(id, dataset);
+    try {
+        return await transactionIcinde(async (tx) => {
+            const misafir = await misafirRepository.guncelle(id, dataset, tx);
+            if (dataset.e_posta) await kullaniciRepository.misafirinAdiniGuncelle(id, dataset.e_posta, tx);
+            return misafir;
+        });
+    } catch (error: any) {
+        if (error?.code === 'P2002') {
+            throw hataOlustur('Bu e-posta ya da kimlik numarası başka bir kayıtta kullanılıyor.', 409);
+        }
+        if (error?.code === 'P2025') {
+            throw hataOlustur('Misafir bulunamadı.', 404);
+        }
+        throw error;
+    }
 };
 
 // Token'daki id kullanıcının id'sidir, misafir id'si kullanici tablosundan bulunur

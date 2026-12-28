@@ -13,20 +13,10 @@ const gunlukResepsiyonIslemleriniGetir = async() => {
     return await konaklamaRepository.bugunkuHareketler();
 }
 
+const gunYazisi = (tarih: Date) => tarih.toISOString().slice(0, 10);
+const bugunYazisi = () => new Date().toLocaleDateString('en-CA');
+
 const checkInService = async(rezervasyonId: number, kullaniciId: number, bodyPersonalId?: number) => {
-    const reservation = await rezervasyonRepository.konaklamalariylaBul(rezervasyonId);
-
-    if (!reservation) {
-        throw new Error('Rezervasyon Bulanamadı.');
-    }
-    if (reservation.durum != 'onayli') {
-        throw new Error('Sadece Onaylı Rezervasyonlar Check-in işlemi yapılabilir.');
-    }
-
-    if (reservation.konaklamalar.length > 0) {
-        throw new Error('Bu Rezervasyon için zaten Check-in işlemi yapılmış.');
-    }
-
     const user = await kullaniciRepository.idIleBul(kullaniciId);
 
     const personalId  = user?.personel_id ?? bodyPersonalId;
@@ -34,10 +24,45 @@ const checkInService = async(rezervasyonId: number, kullaniciId: number, bodyPer
         throw new Error('İşlemi Yapılacak Personel bilgisi bulunamadı.');
     }
 
-    return await konaklamaRepository.ekle({
-        rezervasyon_id: rezervasyonId,
-        personel_id: personalId,
-        gerceklesen_giris: new Date()
+    return await transactionIcinde(async(tx) => {
+        await rezervasyonRepository.kilitle(rezervasyonId, tx);
+        const reservation = await rezervasyonRepository.konaklamalariylaBul(rezervasyonId, tx);
+
+        if (!reservation) {
+            throw new Error('Rezervasyon Bulunamadı.');
+        }
+        if (reservation.durum !== 'onayli') {
+            throw new Error('Sadece Onaylı Rezervasyonlar Check-in işlemi yapılabilir.');
+        }
+        if (reservation.konaklamalar.length > 0) {
+            throw new Error('Bu Rezervasyon için zaten Check-in işlemi yapılmış.');
+        }
+
+        const bugun = bugunYazisi();
+        if (bugun < gunYazisi(reservation.giris_tarihi)) {
+            throw new Error('Giriş tarihi gelmemiş rezervasyona check-in yapılamaz.');
+        }
+        if (bugun >= gunYazisi(reservation.cikis_tarihi)) {
+            throw new Error('Rezervasyonun tarihi geçmiş, check-in yapılamaz.');
+        }
+
+        await odaRepository.kilitle(reservation.oda_id, tx);
+        const room = await odaRepository.idIleBul(reservation.oda_id, tx);
+        if (room?.durum === 'dolu') {
+            throw new Error('Oda şu an dolu, önce önceki misafirin çıkışı yapılmalı.');
+        }
+        if (room?.durum === 'temizlikte') {
+            throw new Error('Oda temizlikte, önce temizlik kaydı girilmeli.');
+        }
+        if (room?.durum === 'bakimda') {
+            throw new Error('Oda bakımda, check-in yapılamaz.');
+        }
+
+        return await konaklamaRepository.ekle({
+            rezervasyon_id: rezervasyonId,
+            personel_id: personalId,
+            gerceklesen_giris: new Date()
+        }, tx);
     });
 }
 
@@ -47,55 +72,62 @@ const konaklamaHizmetEkle = async(konaklamaId: number, ekHizmetId: number, adet:
         throw new Error('Adet bilgisi en az 1 olmalıdır.');
     }
 
-    const accomodation = await konaklamaRepository.idIleBul(konaklamaId);
-
-    if (!accomodation) {
-        throw new Error('Konaklama Kaydı bulunamadı.');
-    }
-
-    if (accomodation.gerceklesen_cikis !== null) {
-        throw new Error('Çıkışı Yapılmış bir konaklamaya ek hizmet eklenemez.');
-    }
-
     const additionalService = await ekHizmetRepository.idIleBul(ekHizmetId);
     if (!additionalService) {
         throw new Error('Ek Hizmet Bulunamadı.');
     }
 
-    return await konaklamaRepository.hizmetEkle({
-        konaklama_id: accomodation.id,
-        ek_hizmet_id: additionalService.id,
-        adet,
+    return await transactionIcinde(async(tx) => {
+        await konaklamaRepository.kilitle(konaklamaId, tx);
+        const accomodation = await konaklamaRepository.idIleBul(konaklamaId, tx);
+
+        if (!accomodation) {
+            throw new Error('Konaklama Kaydı bulunamadı.');
+        }
+
+        if (accomodation.gerceklesen_cikis !== null) {
+            throw new Error('Çıkışı Yapılmış bir konaklamaya ek hizmet eklenemez.');
+        }
+
+        return await konaklamaRepository.hizmetEkle({
+            konaklama_id: accomodation.id,
+            ek_hizmet_id: additionalService.id,
+            adet,
+            birim_fiyat: additionalService.fiyat,
+        }, tx);
     });
 }
-const temizlikKaydiEkle = async(odaId:number, kullaniciId: number, durum: string = 'Temizlendi', bodyPersonalId: number | undefined) => {
 
-    const room = await odaRepository.idIleBul(odaId);
-    if (!room) {
-        throw new Error('Oda Bulunamadı.');
-    }
-    
+const temizlikKaydiEkle = async(odaId:number, kullaniciId: number, durum: string = 'Temizlendi', bodyPersonalId: number | undefined) => {
     const user = await kullaniciRepository.idIleBul(kullaniciId);
     if (!user) {
         throw new Error('Temizliği Yapan personel bulunamadı');
     }
 
-    const personalId = user?.personel_id ?? bodyPersonalId;
+    const personalId = user.personel_id ?? bodyPersonalId;
     if (!personalId) {
         throw new Error('Temizliği yapan personel bilgisi bulunamadı.');
     }
 
-    const registry = await temizlikRepository.ekle({
-        oda_id: odaId,
-        personel_id: personalId,
-        durum,
+    return await transactionIcinde(async(tx) => {
+        await odaRepository.kilitle(odaId, tx);
+        const room = await odaRepository.idIleBul(odaId, tx);
+        if (!room) {
+            throw new Error('Oda Bulunamadı.');
+        }
+
+        if (room.durum === 'temizlikte' && durum === 'Temizlendi') {
+            await odaRepository.durumGuncelle(odaId, 'bos', tx);
+        } else if (room.durum !== 'dolu' && durum === 'Bakım Gerekli') {
+            await odaRepository.durumGuncelle(odaId, 'bakimda', tx);
+        }
+
+        return await temizlikRepository.ekle({
+            oda_id: odaId,
+            personel_id: personalId,
+            durum,
+        }, tx);
     });
-
-    if (room.durum === 'temizlikte' && durum.toLowerCase().includes('temiz')) {
-        await odaRepository.durumGuncelle(odaId, 'bos');
-    }
-
-    return registry;
 }
 
 const checkOutService = async(konaklamaId: Number, odemeTuru: OdemeTuru) =>{
@@ -105,6 +137,7 @@ const checkOutService = async(konaklamaId: Number, odemeTuru: OdemeTuru) =>{
     }
 
     return await transactionIcinde(async(tx)=>{
+        await konaklamaRepository.kilitle(Number(konaklamaId), tx);
         const accomodation = await konaklamaRepository.rezervasyonuylaBul(Number(konaklamaId), tx);
 
         if (!accomodation) {
@@ -125,7 +158,15 @@ const checkOutService = async(konaklamaId: Number, odemeTuru: OdemeTuru) =>{
             odeme_turu: odemeTuru
         }, tx);
 
-        await rezervasyonRepository.durumGuncelle(accomodation.rezervasyon_id, 'tamamlandi', tx);
+        const { giris_tarihi, cikis_tarihi } = accomodation.rezervasyon;
+        const enErkenCikis = new Date(giris_tarihi.getTime() + 24 * 60 * 60 * 1000);
+        const bugun = new Date(bugunYazisi());
+        const gercekCikis = bugun > enErkenCikis ? bugun : enErkenCikis;
+        await rezervasyonRepository.tamamla(
+            accomodation.rezervasyon_id,
+            gercekCikis < cikis_tarihi ? gercekCikis : cikis_tarihi,
+            tx
+        );
 
         const updatedRoom = await odaRepository.durumGuncelle(accomodation.rezervasyon.oda_id, 'temizlikte', tx);
 

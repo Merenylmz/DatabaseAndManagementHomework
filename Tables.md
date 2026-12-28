@@ -71,7 +71,7 @@ Sisteme giriş yapan hesap. Ya bir misafire ya da bir personele bağlıdır.
 | Alan | Tip | Not |
 |---|---|---|
 | id | Int | PK |
-| kullanici_adi | VarChar(50) | benzersiz |
+| kullanici_adi | VarChar(100) | benzersiz |
 | sifre_hash | VarChar(255) | bcrypt ile şifrelenmiş |
 | rol | kullanici_rol | |
 | misafir_id | Int | FK → misafir, benzersiz, boş olabilir |
@@ -118,6 +118,7 @@ Bir konaklamada alınan ek hizmetler (çoka çok ilişki tablosu).
 | konaklama_id | Int | FK → konaklama |
 | ek_hizmet_id | Int | FK → ek_hizmet |
 | adet | Int | |
+| birim_fiyat | Decimal(10,2) | satış anındaki fiyat |
 | zaman | Timestamp | varsayılan: şimdi |
 
 ### odeme

@@ -20,6 +20,6 @@ JOIN oda o ON r.oda_id = o.id
 LEFT JOIN konaklama k ON k.rezervasyon_id = r.id
 WHERE r.durum = 'onayli'
   AND (
-        (r.giris_tarihi = CURRENT_DATE AND k.id IS NULL)
-     OR (r.cikis_tarihi = CURRENT_DATE AND k.id IS NOT NULL AND k.gerceklesen_cikis IS NULL)
+        (r.giris_tarihi <= CURRENT_DATE AND r.cikis_tarihi > CURRENT_DATE AND k.id IS NULL)
+     OR (r.cikis_tarihi <= CURRENT_DATE AND k.id IS NOT NULL AND k.gerceklesen_cikis IS NULL)
   );

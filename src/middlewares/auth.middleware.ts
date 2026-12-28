@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import { JWT_SECRET } from '../config/jwt';
 
 interface AuthRequest extends Request{
     user?: any
@@ -15,8 +16,7 @@ const tokenControl = (req: AuthRequest, res: Response, next: NextFunction)=>{
     const token = authHeader.split(' ')[1];
 
     try {
-        const secretKey = process.env.JWT_SECRET || '>@!sup3rG1zl1AN4t_ar.';
-        const decoded = jwt.verify(token, secretKey);
+        const decoded = jwt.verify(token, JWT_SECRET);
         req.user = decoded;
         next();
     } catch (error) {
