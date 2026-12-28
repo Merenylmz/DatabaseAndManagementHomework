@@ -90,12 +90,12 @@ INSERT INTO oda (id, oda_numarasi, kat, durum, oda_tipi_id) VALUES
 	(18, '502', 5, 'bos', 2),
 	(19, '503', 5, 'bos', 3),
 	(20, '504', 5, 'bos', 4),
-	(1, '101', 1, 'dolu', 1),
-	(2, '102', 1, 'dolu', 2),
-	(3, '103', 1, 'dolu', 3),
-	(4, '104', 1, 'dolu', 4),
-	(5, '201', 2, 'dolu', 1),
-	(6, '202', 2, 'dolu', 2);
+	(1, '101', 1, 'bos', 1),
+	(2, '102', 1, 'bos', 2),
+	(3, '103', 1, 'bos', 3),
+	(4, '104', 1, 'bos', 4),
+	(5, '201', 2, 'bos', 1),
+	(6, '202', 2, 'bos', 2);
 
 -- personel
 INSERT INTO personel (id, ad, soyad, gorev, ise_giris_tarihi) VALUES

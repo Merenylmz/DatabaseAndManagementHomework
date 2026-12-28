@@ -1,7 +1,7 @@
 CREATE OR REPLACE FUNCTION fn_oda_durumu_guncelle()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF TG_OP = 'INSERT' THEN
+    IF TG_OP = 'INSERT' AND NEW.gerceklesen_cikis IS NULL THEN
         UPDATE oda 
         SET durum = 'dolu' 
         WHERE id = (SELECT oda_id FROM rezervasyon WHERE id = NEW.rezervasyon_id);

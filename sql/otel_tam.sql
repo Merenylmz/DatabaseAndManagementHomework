@@ -312,6 +312,15 @@ AFTER INSERT OR UPDATE OR DELETE ON odeme
 FOR EACH ROW
 EXECUTE FUNCTION fn_islem_logla();
 
+-- Kaynak: prisma/migrations/20261228210000_hizmet_fiyati_ve_kullanici_adi/migration.sql
+ALTER TABLE "konaklama_hizmeti" ADD COLUMN "birim_fiyat" DECIMAL(10,2);
+
+UPDATE "konaklama_hizmeti" kh SET "birim_fiyat" = eh."fiyat" FROM "ek_hizmet" eh WHERE eh."id" = kh."ek_hizmet_id";
+
+ALTER TABLE "konaklama_hizmeti" ALTER COLUMN "birim_fiyat" SET NOT NULL;
+
+ALTER TABLE "kullanici" ALTER COLUMN "kullanici_adi" SET DATA TYPE VARCHAR(100);
+
 -- 2. BÖLÜM: CHECK KURALLARI, TRIGGER, PROSEDÜR, VIEW VE İNDEKSLER
 
 -- Kaynak: sql/check_kurallari.sql
@@ -363,10 +372,9 @@ BEGIN
                               AND stay_date <= sf.bitis_tarihi
     WHERE k.id = p_konaklama_id;
 
-    SELECT COALESCE(SUM(eh.fiyat * kh.adet), 0)
+    SELECT COALESCE(SUM(kh.birim_fiyat * kh.adet), 0)
     INTO v_ek_hizmet_tutari
     FROM konaklama_hizmeti kh
-    JOIN ek_hizmet eh ON kh.ek_hizmet_id = eh.id
     WHERE kh.konaklama_id = p_konaklama_id;
 
     v_toplam := v_oda_tutari + v_ek_hizmet_tutari;
@@ -441,7 +449,7 @@ AS $$
 CREATE OR REPLACE FUNCTION fn_oda_durumu_guncelle()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF TG_OP = 'INSERT' THEN
+    IF TG_OP = 'INSERT' AND NEW.gerceklesen_cikis IS NULL THEN
         UPDATE oda 
         SET durum = 'dolu' 
         WHERE id = (SELECT oda_id FROM rezervasyon WHERE id = NEW.rezervasyon_id);
@@ -494,6 +502,8 @@ EXECUTE FUNCTION fn_islem_logla();
 -- Kaynak: sql/trigger_cakisma.sql
 CREATE OR REPLACE FUNCTION rezervasyon_cakisma_kontrol() RETURNS trigger AS $$
 BEGIN
+    PERFORM 1 FROM oda WHERE id = NEW.oda_id FOR UPDATE;
+
     IF NEW.durum <> 'iptal' AND EXISTS (
         SELECT 1 FROM rezervasyon r
         WHERE r.oda_id = NEW.oda_id
@@ -536,8 +546,8 @@ JOIN oda o ON r.oda_id = o.id
 LEFT JOIN konaklama k ON k.rezervasyon_id = r.id
 WHERE r.durum = 'onayli'
   AND (
-        (r.giris_tarihi = CURRENT_DATE AND k.id IS NULL)
-     OR (r.cikis_tarihi = CURRENT_DATE AND k.id IS NOT NULL AND k.gerceklesen_cikis IS NULL)
+        (r.giris_tarihi <= CURRENT_DATE AND r.cikis_tarihi > CURRENT_DATE AND k.id IS NULL)
+     OR (r.cikis_tarihi <= CURRENT_DATE AND k.id IS NOT NULL AND k.gerceklesen_cikis IS NULL)
   );
 
 -- Kaynak: sql/view_oda_durumu.sql
@@ -657,12 +667,12 @@ INSERT INTO oda (id, oda_numarasi, kat, durum, oda_tipi_id) VALUES
 	(18, '502', 5, 'bos', 2),
 	(19, '503', 5, 'bos', 3),
 	(20, '504', 5, 'bos', 4),
-	(1, '101', 1, 'dolu', 1),
-	(2, '102', 1, 'dolu', 2),
-	(3, '103', 1, 'dolu', 3),
-	(4, '104', 1, 'dolu', 4),
-	(5, '201', 2, 'dolu', 1),
-	(6, '202', 2, 'dolu', 2);
+	(1, '101', 1, 'bos', 1),
+	(2, '102', 1, 'bos', 2),
+	(3, '103', 1, 'bos', 3),
+	(4, '104', 1, 'bos', 4),
+	(5, '201', 2, 'bos', 1),
+	(6, '202', 2, 'bos', 2);
 
 -- personel
 INSERT INTO personel (id, ad, soyad, gorev, ise_giris_tarihi) VALUES

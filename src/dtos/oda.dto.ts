@@ -1,4 +1,5 @@
 import { z } from "zod/v3";
+import { tarih } from "./ortak.dto";
 
 export const odaEkleSchema = z.object({
   oda_numarasi: z
@@ -16,8 +17,6 @@ export const odaEkleSchema = z.object({
 });
 
 export const odaGuncelleSchema = odaEkleSchema.partial();
-
-const tarih = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tarih YYYY-AA-GG biçiminde olmalı");
 
 export const bosOdaAraSchema = z
   .object({

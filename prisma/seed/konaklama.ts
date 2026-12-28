@@ -8,8 +8,8 @@ export async function konaklamaSeed(prisma: PrismaClient) {
   console.log("--- Konaklam, Ödeme ve Temizlik Kayıtları Ekleniyor---");
 
   const rezervasyonlar = await prisma.rezervasyon.findMany({
-    where: { 
-      durum: { in: ["onayli", "tamamlandi"] } 
+    where: {
+      OR: [{ durum: "tamamlandi" }, { durum: "onayli", giris_tarihi: { lte: new Date() } }],
     },
     take: 50
   });
@@ -38,14 +38,16 @@ export async function konaklamaSeed(prisma: PrismaClient) {
       },
     });
 
-    await prisma.odeme.create({
-      data: {
-        konaklama_id: konaklama.id,
-        tutar: rastgele(1500, 12000), 
-        odeme_turu: odemeTurleri[rastgele(0, 2)],
-        tarih: rez.giris_tarihi,
-      },
-    });
+    if (rez.durum === "tamamlandi") {
+      await prisma.odeme.create({
+        data: {
+          konaklama_id: konaklama.id,
+          tutar: rastgele(1500, 12000),
+          odeme_turu: odemeTurleri[rastgele(0, 2)],
+          tarih: rez.cikis_tarihi,
+        },
+      });
+    }
 
     await prisma.temizlik_Kaydi.create({
       data: {

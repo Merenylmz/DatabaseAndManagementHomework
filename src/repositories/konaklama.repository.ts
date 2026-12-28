@@ -6,13 +6,15 @@ import { Db } from "./ortak";
 // View 1
 export const bugunkuHareketler = () => viewOku<Record<string, unknown>>("vw_bugunku_hareketler");
 
-export const idIleBul = (id: number) => prisma.konaklama.findUnique({ where: { id } });
+export const idIleBul = (id: number, db: Db = prisma) => db.konaklama.findUnique({ where: { id } });
+
+export const kilitle = (id: number, tx: Db) => tx.$queryRaw`SELECT id FROM konaklama WHERE id = ${id}::int FOR UPDATE`;
 
 export const rezervasyonuylaBul = (id: number, db: Db = prisma) =>
   db.konaklama.findUnique({ where: { id }, include: { rezervasyon: true } });
 
-export const ekle = (data: Prisma.KonaklamaUncheckedCreateInput) =>
-  prisma.konaklama.create({
+export const ekle = (data: Prisma.KonaklamaUncheckedCreateInput, db: Db = prisma) =>
+  db.konaklama.create({
     data,
     include: { rezervasyon: { include: { oda: true, misafir: true } } },
   });
@@ -20,8 +22,8 @@ export const ekle = (data: Prisma.KonaklamaUncheckedCreateInput) =>
 export const cikisYap = (id: number, db: Db = prisma) =>
   db.konaklama.update({ where: { id }, data: { gerceklesen_cikis: new Date() } });
 
-export const hizmetEkle = (data: Prisma.Konaklama_HizmetiUncheckedCreateInput) =>
-  prisma.konaklama_Hizmeti.create({ data, include: { ek_hizmet: true } });
+export const hizmetEkle = (data: Prisma.Konaklama_HizmetiUncheckedCreateInput, db: Db = prisma) =>
+  db.konaklama_Hizmeti.create({ data, include: { ek_hizmet: true } });
 
 // Prosedür 2: sezon fiyatları + ek hizmetler
 export const toplamTutar = async (id: number, db: Db = prisma) => {

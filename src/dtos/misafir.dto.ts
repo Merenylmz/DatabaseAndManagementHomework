@@ -19,7 +19,7 @@ export const misafirGuncelleSchema = z.object({
   dogum_tarihi: z.coerce
     .date({ invalid_type_error: "Geçerli bir doğum tarihi giriniz." })
     .optional(),
-  e_posta: z.string().email("Geçerli bir e-posta giriniz.").optional(),
+  e_posta: z.string().email("Geçerli bir e-posta giriniz.").max(100, "E-posta en fazla 100 karakter olabilir.").optional(),
   telefon: z
     .string()
     .min(10, "Telefon numarası en az 10 karakter olmalıdır.")

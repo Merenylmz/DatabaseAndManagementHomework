@@ -3,6 +3,7 @@ import * as konaklamaRepository from "../repositories/konaklama.repository";
 import * as kullaniciRepository from "../repositories/kullanici.repository";
 import * as misafirRepository from "../repositories/misafir.repository";
 import * as odaRepository from "../repositories/oda.repository";
+import { transactionIcinde } from "../repositories/ortak";
 import { RezervasyonEkle } from "../dtos/rezervasyon.dto";
 import { rezervasyonOnayMailiGonder } from "../utils/mail";
 
@@ -35,6 +36,7 @@ const rezervasyonOlustur = async (veri: RezervasyonEkle, kullaniciId: number, ro
 
   const oda = await odaRepository.tipiyleBul(veri.oda_id);
   if (!oda) throw hata("Oda bulunamadı", 404);
+  if (oda.durum === "bakimda") throw hata("Bu oda bakımda, rezervasyon yapılamaz", 409);
   if (veri.kisi_sayisi > oda.oda_tipi.kapasite) {
     throw hata(`Bu oda en fazla ${oda.oda_tipi.kapasite} kişiliktir`, 400);
   }
@@ -77,19 +79,24 @@ const rezervasyonOlustur = async (veri: RezervasyonEkle, kullaniciId: number, ro
 const rezervasyonIptal = async (id: number, kullaniciId: number, rol: string) => {
   if (!Number.isInteger(id) || id <= 0) throw hata("Geçersiz id", 400);
 
-  const rezervasyon = await rezervasyonRepository.konaklamalariylaBul(id);
-  if (!rezervasyon) throw hata("Rezervasyon bulunamadı", 404);
+  const misafirId = rol === "misafir" ? await kendiMisafirId(kullaniciId) : null;
 
-  // Misafir sadece kendi rezervasyonunu iptal edebilir
-  if (rol === "misafir" && rezervasyon.misafir_id !== (await kendiMisafirId(kullaniciId))) {
-    throw hata("Bu rezervasyon size ait değil", 403);
-  }
+  return await transactionIcinde(async (tx) => {
+    await rezervasyonRepository.kilitle(id, tx);
+    const rezervasyon = await rezervasyonRepository.konaklamalariylaBul(id, tx);
+    if (!rezervasyon) throw hata("Rezervasyon bulunamadı", 404);
 
-  if (rezervasyon.durum === "iptal") throw hata("Rezervasyon zaten iptal edilmiş", 409);
-  if (rezervasyon.durum === "tamamlandi") throw hata("Tamamlanmış rezervasyon iptal edilemez", 409);
-  if (rezervasyon.konaklamalar.length > 0) throw hata("Check-in yapılmış rezervasyon iptal edilemez", 409);
+    // Misafir sadece kendi rezervasyonunu iptal edebilir
+    if (misafirId !== null && rezervasyon.misafir_id !== misafirId) {
+      throw hata("Bu rezervasyon size ait değil", 403);
+    }
 
-  return await rezervasyonRepository.durumGuncelle(id, "iptal");
+    if (rezervasyon.durum === "iptal") throw hata("Rezervasyon zaten iptal edilmiş", 409);
+    if (rezervasyon.durum === "tamamlandi") throw hata("Tamamlanmış rezervasyon iptal edilemez", 409);
+    if (rezervasyon.konaklamalar.length > 0) throw hata("Check-in yapılmış rezervasyon iptal edilemez", 409);
+
+    return await rezervasyonRepository.durumGuncelle(id, "iptal", tx);
+  });
 };
 
 const rezervasyonlarim = async (kullaniciId: number) => {

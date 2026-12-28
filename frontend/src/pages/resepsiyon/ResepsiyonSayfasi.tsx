@@ -142,10 +142,8 @@ function ResepsiyonSayfasi() {
 
   const ekHizmetleriYukle = useCallback(async () => {
     try {
-      const cevap = await api.get<{ data?: EkHizmet[]; list?: EkHizmet[] } | EkHizmet[]>('/ekhizmet')
-      const veri = Array.isArray(cevap.data)
-        ? cevap.data
-        : cevap.data.data ?? cevap.data.list ?? []
+      const cevap = await api.get<{ veriler?: EkHizmet[] }>('/ekhizmet')
+      const veri = cevap.data.veriler ?? []
       setEkHizmetler(veri)
       if (veri.length > 0) {
         setSeciliHizmetId((onceki) => onceki || String(veri[0].id))
@@ -232,7 +230,7 @@ function ResepsiyonSayfasi() {
         setCheckOutKonaklamaId(String(yeniKonaklamaId))
       }
       setCheckInRezId('')
-      await hareketleriYukle()
+      await Promise.all([hareketleriYukle(), odalariYukle()])
     } catch (err) {
       setCheckInHata(hataMesaji(err))
     } finally {
@@ -274,7 +272,7 @@ function ResepsiyonSayfasi() {
       })
       setCheckOutSonuc(cevap.data)
       setCheckOutKonaklamaId('')
-      await hareketleriYukle()
+      await Promise.all([hareketleriYukle(), odalariYukle()])
     } catch (err) {
       setCheckOutHata(hataMesaji(err))
     } finally {
@@ -513,7 +511,7 @@ function ResepsiyonSayfasi() {
             >
               <option value="Temizlendi">Temizlendi (Odayı Boşa Alır)</option>
               <option value="Kısmi Temizlik">Kısmi Temizlik</option>
-              <option value="Bakım Gerekli">Bakım Gerekli</option>
+              <option value="Bakım Gerekli">Bakım Gerekli (Odayı Bakıma Alır)</option>
             </select>
           </div>
 

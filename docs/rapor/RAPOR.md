@@ -199,11 +199,13 @@ Trigger, bir tabloya kayıt eklenirken, güncellenirken veya silinirken otomatik
 
 **Neden veritabanında?** Bu kontrol sadece backend'de olsaydı, doğrudan SQL ile ya da başka bir programla eklenen bir kayıt kontrolü atlayabilirdi. Trigger, kayıt nereden gelirse gelsin çalışır.
 
-**Bilinen sınır:** Aynı oda için iki rezervasyon tam aynı anda kaydedilirse, iki işlem birbirinin henüz kaydedilmemiş satırını göremez ve ikisi de trigger'dan geçebilir. Normal kullanımda istekler milisaniyelerle ayrıldığı için ikinci kayıt reddedilir. Kesin çözüm PostgreSQL'in `EXCLUDE` kısıtı veya tablo kilidi olurdu; bu projede eklenmedi.
+**Aynı anda gelen rezervasyonlar:** İki işlem birbirinin henüz kaydedilmemiş satırını göremez. Bu yüzden trigger önce oda satırını `FOR UPDATE` ile kilitler: aynı odaya gelen ikinci rezervasyon ilkinin bitmesini bekler, sonra kontrol onun kaydını görür ve reddeder. Farklı odalar birbirini beklemez.
 
 ```sql
 CREATE OR REPLACE FUNCTION rezervasyon_cakisma_kontrol() RETURNS trigger AS $$
 BEGIN
+    PERFORM 1 FROM oda WHERE id = NEW.oda_id FOR UPDATE;
+
     IF NEW.durum <> 'iptal' AND EXISTS (
         SELECT 1 FROM rezervasyon r
         WHERE r.oda_id = NEW.oda_id
@@ -263,7 +265,7 @@ Ayrıntılı veritabanı testi `sql/test_cakisma.sql` dosyasındadır, API üzer
 CREATE OR REPLACE FUNCTION fn_oda_durumu_guncelle()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF TG_OP = 'INSERT' THEN
+    IF TG_OP = 'INSERT' AND NEW.gerceklesen_cikis IS NULL THEN
         UPDATE oda
         SET durum = 'dolu'
         WHERE id = (SELECT oda_id FROM rezervasyon WHERE id = NEW.rezervasyon_id);
@@ -467,10 +469,9 @@ BEGIN
                               AND stay_date <= sf.bitis_tarihi
     WHERE k.id = p_konaklama_id;
 
-    SELECT COALESCE(SUM(eh.fiyat * kh.adet), 0)
+    SELECT COALESCE(SUM(kh.birim_fiyat * kh.adet), 0)
     INTO v_ek_hizmet_tutari
     FROM konaklama_hizmeti kh
-    JOIN ek_hizmet eh ON kh.ek_hizmet_id = eh.id
     WHERE kh.konaklama_id = p_konaklama_id;
 
     v_toplam := v_oda_tutari + v_ek_hizmet_tutari;
@@ -612,14 +613,15 @@ JOIN oda o ON r.oda_id = o.id
 LEFT JOIN konaklama k ON k.rezervasyon_id = r.id
 WHERE r.durum = 'onayli'
   AND (
-        (r.giris_tarihi = CURRENT_DATE AND k.id IS NULL)
-     OR (r.cikis_tarihi = CURRENT_DATE AND k.id IS NOT NULL AND k.gerceklesen_cikis IS NULL)
+        (r.giris_tarihi <= CURRENT_DATE AND r.cikis_tarihi > CURRENT_DATE AND k.id IS NULL)
+     OR (r.cikis_tarihi <= CURRENT_DATE AND k.id IS NOT NULL AND k.gerceklesen_cikis IS NULL)
   );
 ```
 
 **Önemli ayrıntılar:**
 - **LEFT JOIN konaklama:** Henüz check-in yapılmamış rezervasyonun konaklaması yoktur. Normal `JOIN` bu satırları düşürürdü; `LEFT JOIN` ile kalırlar ve `k.id` boş gelir.
 - **Yapılmış işler görünmez (16 Aralık düzeltmesi):** İlk sürüm bugün giriş veya çıkış tarihi olan her rezervasyonu gösteriyordu; check-in'i yapılmış misafir de listede kalıyordu. Yeni sürümde giriş satırı sadece konaklama yoksa, çıkış satırı sadece konaklama var ve çıkış yapılmamışsa görünür. Check-out sonrası rezervasyon `tamamlandi` olduğu için `durum = 'onayli'` şartıyla da elenir.
+- **Gecikenler (28 Aralık düzeltmesi):** Geç gelen misafir ve çıkış günü geçtiği hâlde odada kalan misafir de listede kalır.
 - **konaklama_id:** Resepsiyon ekranı check-out formunu bu alanla doldurur.
 
 **Örnek** (18 Aralık 2026, deneme veritabanı). 202 numaralı rezervasyon dün check-in yaptı ve bugün çıkacak, 203 numaralı rezervasyon bugün gelecek:
@@ -701,15 +703,16 @@ Birden fazla adımdan oluşan işlemlerde bir adım hata verirse önceki adımla
 
 Check-out şu adımları tek transaction içinde yapar:
 
-1. Konaklama var mı, daha önce çıkış yapılmış mı kontrol edilir.
+1. Konaklama satırı `FOR UPDATE` ile kilitlenir (çift ödeme olmasın diye); konaklama var mı, daha önce çıkış yapılmış mı kontrol edilir.
 2. Toplam tutar Prosedür 2 ile hesaplanır.
 3. Konaklamanın `gerceklesen_cikis` alanı doldurulur (Trigger 2 odayı "temizlikte" yapar).
 4. Ödeme kaydı eklenir (Trigger 3 log'a yazar).
-5. Rezervasyonun durumu `tamamlandi` yapılır.
+5. Rezervasyonun durumu `tamamlandi` yapılır; erken çıkışta çıkış tarihi öne alınır ve kalan geceler boşalır.
 6. Odanın durumu `temizlikte` yapılır.
 
 ```ts
 return await transactionIcinde(async (tx) => {
+    await konaklamaRepository.kilitle(konaklamaId, tx);
     const accomodation = await konaklamaRepository.rezervasyonuylaBul(konaklamaId, tx);
     if (!accomodation) throw new Error('Konaklama kaydı bulunamadı.');
     if (accomodation.gerceklesen_cikis !== null) throw new Error('Bu konaklama için zaten check-out yapılmış.');
@@ -718,7 +721,7 @@ return await transactionIcinde(async (tx) => {
 
     await konaklamaRepository.cikisYap(konaklamaId, tx);
     await odemeRepository.ekle({ konaklama_id: konaklamaId, tutar: totalAmount, odeme_turu: odemeTuru }, tx);
-    await rezervasyonRepository.durumGuncelle(accomodation.rezervasyon_id, 'tamamlandi', tx);
+    await rezervasyonRepository.tamamla(accomodation.rezervasyon_id, gercekCikis, tx);
     await odaRepository.durumGuncelle(accomodation.rezervasyon.oda_id, 'temizlikte', tx);
 });
 ```
@@ -1082,4 +1085,4 @@ Veritabanını örnek verisiyle birlikte tek dosyayla kurmak için (boş bir ver
 
 Projede istenen veritabanı nesnelerinin hepsi yazıldı ve uygulamada kullanıldı: 3 trigger, 3 prosedür, 2 view, CHECK kuralları ve indeksler. Rezervasyon çakışması, oda durumu ve işlem geçmişi gibi kurallar veritabanında tutulduğu için veri hangi yoldan gelirse gelsin tutarlı kalıyor. Check-out transaction'ı ve ROLLBACK testi, çok adımlı bir işlemde hata çıktığında yarım kayıt kalmadığını gösterdi. İndeks ölçümünde 100.200 rezervasyonda bugünkü giriş/çıkış sorgusu yaklaşık 195 kat, Trigger 1 ile toplu rezervasyon ekleme yaklaşık 137 kat hızlandı.
 
-Bilinen sınırlar: Trigger 1 aynı milisaniyede gelen iki rezervasyonu ayırt edemez (Bölüm 5.1); aylık rapor toplam oda sayısını bugünkü oda sayısından alır (Bölüm 6.3).
+Bilinen sınırlar: aylık rapor toplam oda sayısını bugünkü oda sayısından alır (Bölüm 6.3).

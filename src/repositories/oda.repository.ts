@@ -19,7 +19,9 @@ export const hepsiniGetir = () =>
     include: { oda_tipi: { select: { ad: true } } },
   });
 
-export const idIleBul = (id: number) => prisma.oda.findUnique({ where: { id } });
+export const idIleBul = (id: number, db: Db = prisma) => db.oda.findUnique({ where: { id } });
+
+export const kilitle = (id: number, tx: Db) => tx.$queryRaw`SELECT id FROM oda WHERE id = ${id}::int FOR UPDATE`;
 
 export const tipiyleBul = (id: number) => prisma.oda.findUnique({ where: { id }, include: { oda_tipi: true } });
 

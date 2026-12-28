@@ -1,6 +1,5 @@
 import { z } from "zod/v3";
-
-const tarih = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tarih YYYY-AA-GG biçiminde olmalı");
+import { tarih } from "./ortak.dto";
 
 export const rezervasyonEkleSchema = z.object({
   oda_id: z.number({ required_error: "Oda seçilmeli", invalid_type_error: "Oda seçilmeli" }).int().positive("Oda seçilmeli"),

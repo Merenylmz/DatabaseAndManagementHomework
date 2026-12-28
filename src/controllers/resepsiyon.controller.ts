@@ -16,7 +16,7 @@ const checkInYap = async(req: AuthRequest, res: Response) =>{
         const {rezervasyon_id, personel_id} = req.body;
         if (!rezervasyon_id) {
             return res.status(400).json({
-                error: "Rezervasyon id alanı verilmesi zorunludur.",
+                message: "Rezervasyon id alanı verilmesi zorunludur.",
                 status: false
             });
         }
@@ -54,7 +54,7 @@ const ekHizmetEkle_resepsiyon = async(req: Request, res: Response) => {
         });
     } catch (error: any) {
         res.status(400).json({
-            error: error.message|| 'Ek hizmet eklenemedi.',
+            message: error.message|| 'Ek hizmet eklenemedi.',
             status: false
         });
     }
@@ -65,7 +65,7 @@ const temizlikEkle = async(req: AuthRequest, res: Response) => {
         const { oda_id, durum, personel_id } = req.body;
 
         if (!oda_id) {
-            return res.status(400).json({ error: 'oda_id alanı zorunludur.', status: false });
+            return res.status(400).json({ message: 'oda_id alanı zorunludur.', status: false });
         }
 
         const registry = await temizlikKaydiEkle(Number(oda_id), req.user.id, durum || 'Temizlendi', personel_id ? Number(personel_id) : undefined);
@@ -78,7 +78,7 @@ const temizlikEkle = async(req: AuthRequest, res: Response) => {
 
     } catch (error: any) {
         res.status(400).json({
-            error: error.message || 'Temizlik Eklenemedi',
+            message: error.message || 'Temizlik Eklenemedi',
             status: false
         });
     }
@@ -89,7 +89,7 @@ const checkOutYap = async(req: AuthRequest, res: Response) =>{
         const { konaklama_id, odeme_turu } = req.body;
         if (!konaklama_id || !odeme_turu) {
             return res.status(400).json({
-                error: 'konaklama_id ve odeme_turu alanları zorunludur.',
+                message: 'konaklama_id ve odeme_turu alanları zorunludur.',
                 status: false
             });
         }
@@ -99,7 +99,7 @@ const checkOutYap = async(req: AuthRequest, res: Response) =>{
             ...result
         });
     } catch (error: any) {  
-        res.status(400).json({ hata: error.message|| 'Check-out sırasında hata oluştu.' });
+        res.status(400).json({ message: error.message|| 'Check-out sırasında hata oluştu.' });
     }
 }
 const islemGecmisiGetir = async (req: Request, res: Response) => {

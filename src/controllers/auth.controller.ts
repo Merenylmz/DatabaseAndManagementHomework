@@ -10,9 +10,10 @@ const kayitOl = async (req: Request, res: Response) => {
       data: sonuc
     });
   } catch (error: any) {
-    res.status(400).json({
+    if (!error.statusCode) console.error('Kayıt hatası:', error);
+    res.status(error.statusCode || 500).json({
       success: false,
-      message: error.message || 'Kayıt sırasında bir hata oluştu.'
+      message: error.statusCode ? error.message : 'Kayıt sırasında bir hata oluştu.'
     });
   }
 };

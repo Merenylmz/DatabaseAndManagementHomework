@@ -17,11 +17,13 @@ PostgreSQL'de `CREATE PROCEDURE` ile yazılan bir prosedür `SELECT` içinde ça
 
 **Neden veritabanında?** Bu kontrol sadece backend'de olsaydı, doğrudan SQL ile ya da başka bir programla eklenen bir kayıt kontrolü atlayabilirdi. Trigger, kayıt nereden gelirse gelsin çalışır.
 
-**Bilinen sınır:** Aynı oda için iki rezervasyon tam aynı anda kaydedilirse, iki işlem birbirinin henüz kaydedilmemiş satırını göremez ve ikisi de trigger'dan geçebilir. Normal kullanımda istekler milisaniyelerle ayrıldığı için ikinci kayıt reddedilir. Kesin çözüm PostgreSQL'in `EXCLUDE` kısıtı veya tablo kilidi olurdu; bu projede eklenmedi.
+**Aynı anda gelen rezervasyonlar:** İki işlem birbirinin henüz kaydedilmemiş satırını göremez. Bu yüzden trigger önce oda satırını `FOR UPDATE` ile kilitler: aynı odaya gelen ikinci rezervasyon ilkinin bitmesini bekler, sonra kontrol onun kaydını görür ve reddeder. Farklı odalar birbirini beklemez.
 
 ```sql
 CREATE OR REPLACE FUNCTION rezervasyon_cakisma_kontrol() RETURNS trigger AS $$
 BEGIN
+    PERFORM 1 FROM oda WHERE id = NEW.oda_id FOR UPDATE;
+
     IF NEW.durum <> 'iptal' AND EXISTS (
         SELECT 1 FROM rezervasyon r
         WHERE r.oda_id = NEW.oda_id
