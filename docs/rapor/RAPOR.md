@@ -7,7 +7,7 @@
 | **Ekip** | Yasin Uzun (455102) · Muhammet Eren Yılmaz (455138) |
 | **Teknolojiler** | PostgreSQL, Node.js, Express, TypeScript, Prisma, React |
 | **Kaynak kod** | https://github.com/Merenylmz/DatabaseAndManagementHomework |
-| **Tanıtım videosu** | (video linki buraya eklenecek) |
+| **Tanıtım videosu** | https://youtu.be/AwBKTTBYY5Q |
 | **Tarih** | Aralık 2026 |
 
 Raporun her bölümünde o bölümü kimin hazırladığı yazılıdır. Bölümlerin ilk hâlleri `docs/rapor/` klasöründeki ayrı dosyalardadır, bu dosya hepsini tek raporda toplar.
